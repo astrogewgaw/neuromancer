@@ -1,0 +1,10 @@
+#!/bin/sh
+# Pick a colour on screen, copy its hex to the clipboard (after gh0stzk's Colorpicker, GPL-3.0).
+command -v xcolor >/dev/null || { dunstify "Color Picker" "xcolor is not installed"; exit 1; }
+sleep 0.3
+color=$(xcolor -S 10 -P 150)
+[ -n "$color" ] || exit 0
+printf '%s' "$color" | xsel --clipboard --input
+image="/tmp/colorpicker-${color#\#}.png"
+magick -size 90x90 xc:"$color" "$image"
+dunstify -h string:x-dunst-stack-tag:picker -i "$image" "Color Picker" "$color copied to clipboard"

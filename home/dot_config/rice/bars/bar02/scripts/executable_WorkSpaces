@@ -1,0 +1,17 @@
+#!/bin/sh
+# i3 port of gh0stzk's bar02 WorkSpaces (GPL-3.0): prints an eww literal with
+# the workspaces of output $1 and re-prints it on every i3 workspace event.
+print_workspaces() {
+    buf=""
+    for row in $(i3-msg -t get_workspaces | jq -r --arg o "$1" \
+        '.[] | select(.output == $o) | "\(.name)|\(.focused or .visible)|\(.urgent)"'); do
+        ws=${row%%|*}; rest=${row#*|}; active=${rest%%|*}
+        if [ "$active" = "true" ]; then icon="./images/pacman.png"; else icon="./images/ghost.png"; fi
+        buf="${buf}(eventbox :cursor \"pointer\" (button :style \"background-image: url('$icon');\" :class \"icons\" :valign \"center\" :onclick \"i3-msg -q workspace number $ws\"))"
+    done
+    echo "(box :class \"mainbars\" :spacing 10 :space-evenly \"false\" :vexpand \"true\" $buf)"
+}
+print_workspaces "$1"
+i3-msg -t subscribe -m '["workspace","output"]' | while read -r _; do
+    print_workspaces "$1"
+done

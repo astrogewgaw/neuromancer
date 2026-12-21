@@ -1,0 +1,61 @@
+@import "colors";
+
+* { all: unset; font-family: "JetBrainsMono Nerd Font"; }
+
+.dashboard {
+  background-color: $bg;
+  color: $fg;
+  border-radius: 12px;
+  padding: 16px;
+}
+.card {
+  background-color: $bg-alt;
+  border-radius: 10px;
+  padding: 14px;
+}
+.clock .time { font-size: 44px; font-weight: bold; color: $blue; }
+.clock .date { font-size: 14px; color: $magenta; }
+.clock .sub { font-size: 11px; color: $black; margin-top: 4px; }
+
+.music .cover {
+  min-width: 84px; min-height: 84px;
+  border-radius: 8px;
+  background-size: cover; background-position: center;
+}
+.music .song { font-size: 14px; font-weight: bold; }
+.music .artist { font-size: 12px; color: $cyan; }
+.music .controls { margin-top: 8px; font-size: 20px; }
+.music .controls button:hover { color: $green; }
+
+.meter .ring { min-width: 62px; min-height: 62px; background-color: $bg; }
+.meter .icon { font-size: 18px; }
+.meter .pct { font-size: 11px; margin-top: 6px; }
+.cpu .ring { color: $blue; }
+.ram .ring { color: $magenta; }
+.bat .ring { color: $green; }
+.disk .ring { color: $yellow; }
+
+.sliders .sicon { font-size: 18px; color: $blue; }
+scale trough { background-color: $bg; border-radius: 6px; min-height: 8px; }
+scale highlight { background-color: $blue; border-radius: 6px; }
+scale slider { background-color: $fg; border-radius: 50%; min-width: 14px; min-height: 14px; }
+
+.cal { padding: 4px; }
+calendar.header { color: $blue; font-weight: bold; }
+calendar:selected { color: $magenta; font-weight: bold; }
+calendar.highlight { color: $cyan; }
+calendar:indeterminate { color: $black; }
+
+.actions button {
+  font-size: 22px;
+  padding: 8px 0;
+  border-radius: 8px;
+  background-color: $bg;
+}
+.actions button:hover { background-color: $black; }
+.actions .rice { color: $magenta; }
+.actions .wall { color: $cyan; }
+.actions .lock { color: $blue; }
+.actions .logout { color: $yellow; }
+.actions .reboot { color: $green; }
+.actions .power { color: $red; }

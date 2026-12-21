@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# OpenApps: the click actions used by the ported gh0stzk bars, mapped to the
+# tools of this setup (no bspwm, no MPD).
+export PATH="$HOME/.bin:$PATH"
+TERMINAL=${TERMINAL:-kitty}
+
+case "$1" in
+--menu) rofi -show drun ;;
+--rice) rice.sh --menu ;;
+--terminal | --floating) $TERMINAL ;;
+--checkupdates) $TERMINAL --title=Updates -e Updates --print-updates ;;
+--netmanager) NetManagerDM ;;
+--bluetooth) $TERMINAL --title=Bluetooth -e bluetoothctl ;;
+--powermenu | --usercard | --KeyHelp) dashboard.sh ;;
+--music | --player) $TERMINAL --title=MusicPlayer -e ncspot ;;
+--fetch) $TERMINAL --hold -e fastfetch ;;
+--yazi) $TERMINAL -e yazi ;;
+--nvim) $TERMINAL -e nvim ;;
+--filemanager) $TERMINAL -e yazi ;;
+--browser) ${BROWSER:-firefox} ;;
+--editor) $TERMINAL -e "${EDITOR:-nvim}" ;;
+--soundcontrol)
+	if command -v pavucontrol >/dev/null; then pavucontrol; else vol.sh toggle; fi
+	;;
+--screenshot) flameshot gui ;;
+--keyboard | --telegram | --whats | --pass | --android | --clipboard | --scratch) : ;;
+*)
+	echo "OpenApps: invalid option '$1'" >&2
+	exit 1
+	;;
+esac

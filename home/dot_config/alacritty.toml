@@ -24,5 +24,6 @@ style = "Regular"
 family = "JetBrainsMono Nerd Font"
 
 [general]
+import = ["~/.cache/rice/alacritty.toml"]
 ipc_socket = true
 live_config_reload = true

@@ -1,0 +1,3 @@
+#!/bin/sh
+# gh0stzk name kept for the ported bars: NetworkManager TUI in a terminal.
+exec "${TERMINAL:-kitty}" --title=Network -e nmtui

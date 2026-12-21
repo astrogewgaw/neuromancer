@@ -6,3 +6,4 @@ configuration {
     fixed-num-lines: true;
     font: "JetBrainsMono Nerd Font 12";
 }
+@theme "launcher.rasi"

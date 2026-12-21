@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# MediaControl: playerctl version of gh0stzk's MediaControl (used by eww bars).
+COVER=/tmp/rice-cover.png
+case "$1" in
+--next) playerctl next ;;
+--previous) playerctl previous ;;
+--toggle) playerctl play-pause ;;
+--stop) playerctl stop ;;
+--title) t=$(playerctl metadata title 2>/dev/null); echo "${t:-Play Something}" ;;
+--artist) a=$(playerctl metadata artist 2>/dev/null); echo "${a:-No Artist}" ;;
+--status) s=$(playerctl status 2>/dev/null); echo "${s:-Stopped}" ;;
+--player) playerctl -l 2>/dev/null | head -n1 ;;
+--cover)
+	url=$(playerctl metadata mpris:artUrl 2>/dev/null)
+	if [ -n "$url" ] && [ "$url" != "$(cat "$COVER.url" 2>/dev/null)" ]; then
+		case "$url" in
+		file://*) cp -f "${url#file://}" "$COVER" ;;
+		http*) curl -fsSL --max-time 5 -o "$COVER" "$url" ;;
+		esac
+		printf '%s' "$url" >"$COVER.url"
+	fi
+	[ -n "$url" ] && [ -f "$COVER" ] && echo "$COVER" || echo ""
+	;;
+--position) playerctl position --format '{{duration(position)}}' 2>/dev/null || echo 0:00 ;;
+--positions) p=$(playerctl position 2>/dev/null); echo "${p%.*}" ;;
+--length) playerctl metadata --format '{{duration(mpris:length)}}' 2>/dev/null || echo 0:00 ;;
+--length-sec) l=$(playerctl metadata mpris:length 2>/dev/null); echo $(( ${l:-0} / 1000000 )) ;;
+--seek) playerctl position "$2" ;;
+*) echo "usage: MediaControl --title|--artist|--status|--cover|--toggle|--next|--previous" >&2; exit 1 ;;
+esac

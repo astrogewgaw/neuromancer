@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Weather: polybar/eww weather from wttr.in (no API key), with gh0stzk's icons
+# and colours (Weather script, GPL-3.0). Location: $WEATHER_LOCATION (a city,
+# e.g. "Pune"), else wttr.in guesses it from your IP address.
+#   Weather wmodule|icon|hex|current_temp|feels_like|weather_desc|city
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rice/weather.json"
+TTL=900
+LOCATION=${WEATHER_LOCATION:-}
+
+fetch() {
+	local age
+	age=$(($(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || echo 0)))
+	if [ "$age" -gt "$TTL" ]; then
+		mkdir -p "$(dirname "$CACHE")"
+		curl -fsS --max-time 8 "https://wttr.in/${LOCATION// /+}?format=j1" -o "$CACHE.tmp" &&
+			jq -e '.current_condition[0]' "$CACHE.tmp" >/dev/null 2>&1 &&
+			mv -f "$CACHE.tmp" "$CACHE"
+	fi
+	[ -s "$CACHE" ]
+}
+
+# WWO weather codes (wttr.in) -> OpenWeatherMap icon ids used by gh0stzk's icon map.
+owm_icon() {
+	local code=$1 hour suffix=d
+	hour=$(date +%H)
+	{ [ "$hour" -lt 6 ] || [ "$hour" -ge 19 ]; } && suffix=n
+	case "$code" in
+	113) echo "01$suffix" ;;
+	116) echo "02$suffix" ;;
+	119) echo "03$suffix" ;;
+	122) echo "04$suffix" ;;
+	143 | 248 | 260) echo "50$suffix" ;;
+	176 | 263 | 266 | 293 | 296 | 353) echo "10$suffix" ;;
+	200 | 386 | 389 | 392 | 395) echo "11$suffix" ;;
+	179 | 182 | 185 | 227 | 230 | 281 | 284 | 311 | 314 | 317 | 320 | 323 | 326 | 329 | 332 | 335 | 338 | 350 | 362 | 365 | 368 | 371 | 374 | 377) echo "13$suffix" ;;
+	*) echo "09$suffix" ;;
+	esac
+}
+
+get_weather_icon() {
+    case "$1" in
+        01d) printf '' ;;
+        01n) printf '' ;;
+        02d) printf '' ;;
+        02n) printf '' ;;
+        03d|03n) printf '' ;;
+        04d|04n) printf '' ;;
+        09d|09n) printf '' ;;
+        10d) printf '' ;;
+        10n) printf '' ;;
+        11d|11n) printf '' ;;
+        13d|13n) printf '' ;;
+        50d|50n) printf '' ;;
+        *) printf '' ;;
+    esac
+}
+
+get_weather_hex() {
+    case "$1" in
+        01*) printf '#ffd86b' ;;
+        02*|03*|04*) printf '#adadff' ;;
+        09*|10*) printf '#6b95ff' ;;
+        11*) printf '#ffeb57' ;;
+        13*) printf '#e3e6fc' ;;
+        50*) printf '#84afdb' ;;
+        *) printf '#adadff' ;;
+    esac
+}
+
+fetch || exit 1
+read -r W_TEMP W_FEELS W_CODE < <(jq -r '.current_condition[0] | "\(.temp_C) \(.FeelsLikeC) \(.weatherCode)"' "$CACHE")
+W_DESC=$(jq -r '.current_condition[0].weatherDesc[0].value' "$CACHE")
+W_CITY=$(jq -r '.nearest_area[0].areaName[0].value' "$CACHE")
+W_ICON=$(owm_icon "$W_CODE")
+
+case "$1" in
+current_temp) echo "$W_TEMP" ;;
+feels_like) echo "${W_FEELS}°C" ;;
+weather_desc) echo "$W_DESC" ;;
+icon) get_weather_icon "$W_ICON" ;;
+hex) get_weather_hex "$W_ICON" ;;
+city) echo "$W_CITY" ;;
+wmodule) printf "%%{F%s}%s%%{F-} %s°\n" "$(get_weather_hex "$W_ICON")" "$(get_weather_icon "$W_ICON")" "$W_TEMP" ;;
+*) echo "No valid option" >&2; exit 1 ;;
+esac

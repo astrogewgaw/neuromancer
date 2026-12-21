@@ -1,0 +1,81 @@
+;; Dashboard (Win+c / bar power & user buttons). Colours: colors.scss from rice.sh.
+
+(defpoll vol :interval "2s" "pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n1 | tr -d %")
+(defpoll bright :interval "5s" "brightnessctl -m | cut -d, -f4 | tr -d %")
+(defpoll song :interval "1s" "MediaControl --title")
+(defpoll artist :interval "1s" "MediaControl --artist")
+(defpoll status :interval "1s" "MediaControl --status")
+(defpoll cover :interval "3s" "MediaControl --cover")
+(defpoll rice :interval "5s" "rice.sh --current")
+(defpoll uptime :interval "60s" "uptime -p | sed 's/^up //'")
+(defpoll user :interval "12h" "whoami")
+(defpoll host :interval "12h" "cat /etc/hostname")
+
+(defwidget clock []
+  (box :class "card clock" :orientation "v" :space-evenly false
+    (label :class "time" :text {formattime(EWW_TIME, "%H:%M")})
+    (label :class "date" :text {formattime(EWW_TIME, "%A, %d %B")})
+    (label :class "sub" :text "${user}@${host} · up ${uptime}")))
+
+(defwidget cal []
+  (box :class "card"
+    (calendar :class "cal" :show-week-numbers false)))
+
+(defwidget music []
+  (box :class "card music" :space-evenly false :spacing 14
+    (box :class "cover" :style "background-image: url('${cover}');")
+    (box :orientation "v" :space-evenly false :hexpand true :valign "center"
+      (label :class "song" :limit-width 28 :xalign 0 :text song)
+      (label :class "artist" :limit-width 32 :xalign 0 :text artist)
+      (box :class "controls" :halign "start" :spacing 18
+        (button :onclick "MediaControl --previous" "󰒮")
+        (button :onclick "MediaControl --toggle" {status == "Playing" ? "󰏤" : "󰐊"})
+        (button :onclick "MediaControl --next" "󰒭")))))
+
+(defwidget meter [icon value cls]
+  (box :class "meter ${cls}" :orientation "v" :space-evenly false
+    (circular-progress :class "ring" :value {value} :thickness 6 :start-at 75
+      (label :class "icon" :text icon))
+    (label :class "pct" :text "${round(value, 0)}%")))
+
+(defwidget stats []
+  (box :class "card stats"
+    (meter :icon "󰻠" :cls "cpu" :value {EWW_CPU.avg})
+    (meter :icon "󰍛" :cls "ram" :value {EWW_RAM.used_mem_perc})
+    (meter :icon "󰁹" :cls "bat" :value {EWW_BATTERY == "" ? 100 : EWW_BATTERY.total_avg})
+    (meter :icon "󰋊" :cls "disk" :value {EWW_DISK["/"].used_perc})))
+
+(defwidget sliders []
+  (box :class "card sliders" :orientation "v" :spacing 10
+    (box :space-evenly false :spacing 12
+      (button :class "sicon" :onclick "$HOME/.bin/vol.sh toggle" "󰕾")
+      (scale :hexpand true :min 0 :max 101 :value vol :onchange "$HOME/.bin/vol.sh {}%"))
+    (box :space-evenly false :spacing 12
+      (label :class "sicon" :text "󰃟")
+      (scale :hexpand true :min 1 :max 101 :value bright :onchange "$HOME/.bin/dim.sh {}%"))))
+
+(defwidget actions []
+  (box :class "card actions" :spacing 8
+    (button :class "rice" :tooltip "Rice: ${rice}" :onclick "eww -c $HOME/.config/eww close dashboard; rice.sh --menu &" "󰏘")
+    (button :class "wall" :tooltip "Wallpaper" :onclick "eww -c $HOME/.config/eww close dashboard; wall.sh &" "󰸉")
+    (button :class "lock" :tooltip "Lock" :onclick "eww -c $HOME/.config/eww close dashboard; i3lock -c 000000" "󰌾")
+    (button :class "logout" :tooltip "Log out" :onclick "i3-msg exit" "󰍃")
+    (button :class "reboot" :tooltip "Reboot" :onclick "systemctl reboot" "󰜉")
+    (button :class "power" :tooltip "Power off" :onclick "systemctl poweroff" "󰐥")))
+
+(defwidget dashboard []
+  (box :class "dashboard" :orientation "v" :space-evenly false :spacing 12
+    (clock)
+    (music)
+    (stats)
+    (sliders)
+    (cal)
+    (actions)))
+
+(defwindow dashboard [monitor]
+  :monitor monitor
+  :geometry (geometry :x "20px" :y "60px" :width "420px" :anchor "top right")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  (dashboard))

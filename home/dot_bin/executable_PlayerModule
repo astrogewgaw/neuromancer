@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# PlayerModule SPEC: polybar output for a ported internal/mpd module, driven by
+# playerctl (MPRIS: ncspot, firefox, vlc, ...). SPEC is a player-*.conf written
+# by the bar converter: TEMPLATE/OFFLINE/PLAY/PAUSE/SONG_FMT/MAXLEN, where
+# @name@ is a colour from bars/colors.ini and {TOGGLE}/{SONG} are filled here.
+# shellcheck disable=SC1090
+shopt -u patsub_replacement 2>/dev/null
+. "$1" || exit 1
+colors="$HOME/.config/rice/bars/colors.ini"
+
+resolve() { # replace @name@ by the rice colour
+	local s=$1 k v
+	while IFS=' =' read -r k v; do
+		[[ $k =~ ^[a-z-]+$ ]] && s=${s//@$k@/$v}
+	done < <(sed -n 's/^\([a-z-]*\) = \(.*\)$/\1 \2/p' "$colors")
+	printf '%s' "$s"
+}
+
+status=$(playerctl status 2>/dev/null)
+if [ -z "$status" ] || [ "$status" = "Stopped" ]; then
+	resolve "$OFFLINE"
+	echo
+	exit 0
+fi
+fmt=${SONG_FMT//%title%/'{{title}}'}
+fmt=${fmt//%artist%/'{{artist}}'}
+fmt=${fmt//%album%/'{{album}}'}
+song=$(playerctl metadata --format "$fmt" 2>/dev/null)
+[ "${#song}" -gt "$MAXLEN" ] && song="${song:0:$((MAXLEN - 1))}…"
+if [ "$status" = "Playing" ]; then toggle=$PAUSE; else toggle=$PLAY; fi
+out=${TEMPLATE//\{TOGGLE\}/$toggle}
+out=${out//\{SONG\}/$song}
+resolve "$out"
+echo

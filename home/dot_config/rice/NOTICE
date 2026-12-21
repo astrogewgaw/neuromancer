@@ -1,0 +1,32 @@
+Third-party material in ~/.config/rice (and the helper scripts in ~/.bin that
+say so in their header) is ported from gh0stzk/dotfiles:
+
+    https://github.com/gh0stzk/dotfiles
+    Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+
+and is licensed under the GNU General Public License v3.0 (see LICENSE.GPL-3.0),
+not under this repository's MIT license. It covers:
+
+  - rices/*/theme.sh         colour schemes and options of 11 gh0stzk rices
+  - bars/*                   polybar and eww bar layouts (converted from bspwm to
+                             i3 and from MPD to playerctl)
+  - picom/*                  picom base configuration, rules and animations
+  - ../rofi/{launcher,RiceSelector,WallSelect}.rasi   rofi themes
+  - rices/*/preview.webp     rice previews shown by the rice menu
+
+The rice wallpapers are not in this repository. They were copied from
+gh0stzk/dotfiles (config/bspwm/rices/<rice>/walls/wall-NN.webp) into ~/walls
+as W219-W296.webp, following ~/walls' numbering. Each rice's DEFAULT_WALL in
+rices/<rice>/theme.sh points at one of them. Mapping (W number = wall-NN):
+
+  aline     W219=01, W220=02, W221=03, W222=04, W223=05, W224=08
+  andrea    W225=01, W226=03, W227=05, W228=07, W229=08, W230=09
+  brenda    W231=01, W232=02, W233=03, W234=04, W235=05, W236=06, W237=07
+  cristina  W238=01, W239=04, W240=05, W241=06, W242=08
+  cynthia   W243=02, W244=03, W245=04, W246=05, W247=06, W248=10
+  emilia    W249=01, W250=02, W251=03, W252=04, W253=05, W254=06, W255=07, W256=08, W257=09, W258=10
+  karla     W259=01, W260=02, W261=03, W262=04, W263=05, W264=06
+  pamela    W265=01, W266=02, W267=03, W268=04, W269=05, W270=06, W271=09
+  silvia    W272=01, W273=02, W274=03, W275=04, W276=05, W277=06, W278=07, W279=09
+  varinka   W280=01, W281=02, W282=03, W283=04, W284=05, W285=06, W286=07, W287=11
+  z0mbi3    W288=01, W289=02, W290=04, W291=05, W292=06, W293=07, W294=08, W295=09, W296=11

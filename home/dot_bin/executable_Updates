@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Updates: pending pacman (+ AUR via yay) updates (after gh0stzk's Updates, GPL-3.0).
+#   Updates --module         print the cached count; refresh it in the background if stale
+#   Updates --sync-polybar   refresh the count now
+#   Updates --print-updates  refresh and list the updates (for a terminal)
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/Updates.txt"
+MAX_AGE=1800
+
+refresh() {
+	local official aur
+	official=$(checkupdates 2>/dev/null)
+	[ $? -eq 1 ] && return 1
+	aur=$(command -v yay >/dev/null && yay -Qua 2>/dev/null)
+	printf '%s\n' "$official" "$aur" | sed '/^$/d' >"$CACHE.list"
+	wc -l <"$CACHE.list" >"$CACHE"
+}
+
+case "$1" in
+--module)
+	age=$(($(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || echo 0)))
+	[ "$age" -gt "$MAX_AGE" ] && (refresh &) >/dev/null 2>&1
+	cat "$CACHE" 2>/dev/null || echo 0
+	;;
+--sync-polybar) refresh ;;
+--print-updates)
+	if refresh && [ -s "$CACHE.list" ]; then
+		printf '\033[1;33mThere are %s updates available:\033[0m\n\n' "$(cat "$CACHE")"
+		cat "$CACHE.list"
+	else
+		printf '\033[1;32mYour system is up to date (or offline).\033[0m\n'
+	fi
+	printf '\n\033[2mPress Enter to close...\033[0m\n'
+	read -r _
+	;;
+*) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

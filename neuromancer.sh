@@ -70,6 +70,7 @@ pkgs=(
   "i3-wm"
   "i3lock"
   "imagemagick"
+  "jq"
   "inkscape"
   "just"
   "kitty"
@@ -82,8 +83,12 @@ pkgs=(
   "okular"
   "openssh"
   "openvpn"
+  "pamixer"
+  "papirus-icon-theme"
+  "picom"
   "pacman-contrib"
   "playerctl"
+  "polybar"
   "reflector"
   "ripgrep"
   "rofi"
@@ -92,6 +97,10 @@ pkgs=(
   "speech-dispatcher"
   "tectonic"
   "tokei"
+  "ttf-font-awesome"
+  "ttf-inconsolata"
+  "ttf-jetbrains-mono"
+  "ttf-meslo-nerd"
   "udiskie"
   "udisks2"
   "ueberzug"
@@ -106,6 +115,7 @@ pkgs=(
 
 extras=(
   "bibata-cursor-theme-bin"
+  "eww"
   "faba-icon-theme"
   "firefox-extension-arch-search"
   "linux-wifi-hotspot"
@@ -119,6 +129,8 @@ extras=(
   "typst"
   "zoom"
   "zotero-bin"
+  "ttf-material-design-icons-desktop-git"
+  "xcolor"
 )
 
 pac_install() {

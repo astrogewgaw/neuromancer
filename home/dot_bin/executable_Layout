@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Layout: i3 replacement for gh0stzk's bspwm "Layout" (bar layout module).
+#   Layout icon        icon of the focused container's layout
+#   Layout next|prev   cycle splith -> splitv -> tabbed -> stacked
+layout() {
+	i3-msg -t get_tree | jq -r '
+		[recurse(.nodes[]?, .floating_nodes[]?) | select(.nodes[]?.focused or .floating_nodes[]?.focused)]
+		| last | .layout // "splith"'
+}
+case "$1" in
+icon)
+	case "$(layout)" in
+	splith) echo "󰕴" ;;
+	splitv) echo "󰕭" ;;
+	tabbed) echo "󰓩" ;;
+	stacked) echo "󰕰" ;;
+	*) echo "󰕮" ;;
+	esac
+	;;
+next) i3-msg -q layout toggle splith splitv tabbed stacking ;;
+prev) i3-msg -q layout toggle stacking tabbed splitv splith ;;
+*) echo "usage: Layout icon|next|prev" >&2; exit 1 ;;
+esac
