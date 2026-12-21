@@ -2,7 +2,7 @@
     pager = delta
 
 [user]
-	name = Ujjwal Panda
+    name = Ujjwal Panda
     email = ujjwalpanda97@gmail.com
 
 [github]
@@ -20,4 +20,4 @@
     helper = !/usr/bin/gh auth git-credential
 
 [init]
-	defaultBranch = main
+    defaultBranch = main

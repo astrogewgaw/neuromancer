@@ -24,6 +24,5 @@ style = "Regular"
 family = "JetBrainsMono Nerd Font"
 
 [general]
-live_config_reload = true
-working_directory = "/home/upanda/codes"
 ipc_socket = true
+live_config_reload = true

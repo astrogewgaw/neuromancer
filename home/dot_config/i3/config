@@ -1,5 +1,6 @@
 set $WIN Mod4
 
+gaps inner 10
 default_border pixel 1
 workspace_layout default
 default_orientation vertical
@@ -27,16 +28,16 @@ bindsym $WIN+8 workspace number $ws8
 bindsym $WIN+9 workspace number $ws9
 bindsym $WIN+0 workspace number $ws10
 
-workspace $ws1  output eDP-1
-workspace $ws2  output HDMI-1
-workspace $ws3  output eDP-1
-workspace $ws4  output HDMI-1
-workspace $ws5  output eDP-1
-workspace $ws6  output HDMI-1
-workspace $ws7  output eDP-1
-workspace $ws8  output HDMI-1
-workspace $ws9  output eDP-1
-workspace $ws10 output HDMI-1
+workspace $ws1  output eDP
+workspace $ws2  output HDMI-A-0
+workspace $ws3  output eDP
+workspace $ws4  output HDMI-A-0
+workspace $ws5  output eDP
+workspace $ws6  output HDMI-A-0
+workspace $ws7  output eDP
+workspace $ws8  output HDMI-A-0
+workspace $ws9  output eDP
+workspace $ws10 output HDMI-A-0
 
 bindsym $WIN+Shift+1 move container to workspace number $ws1
 bindsym $WIN+Shift+2 move container to workspace number $ws2
@@ -63,24 +64,10 @@ bindsym XF86AudioLowerVolume  exec $HOME/.bin/vol.sh -5%
 bindsym XF86AudioMute         exec $HOME/.bin/vol.sh toggle
 
 bindsym $WIN+Shift+q kill
-bindsym $WIN+Return  exec alacritty
+bindsym $WIN+Return  exec kitty
+bindsym $WIN+l       exec i3lock
 bindsym Print        exec "flameshot gui"
-bindsym $WIN+p       exec $HOME/.bin/pow.sh
 bindsym $WIN+d       exec rofi -show drun -columns 1
-bindsym $WIN+m       exec alacritty --title=MusicPlayer -e=ncspot
-bindsym $WIN+t       exec alacritty --title=TimeKeeper -e=peaclock
-
-for_window [title="TimeKeeper"] no_focus
-for_window [title="TimeKeeper"] border pixel 1
-for_window [title="TimeKeeper"] floating enable
-for_window [title="TimeKeeper"] resize set 750px 250px
-for_window [title="TimeKeeper"] move position center, move left 575, move up 400
-
-for_window [title="MusicPlayer"] border pixel 1
-for_window [title="MusicPlayer"] floating enable
-for_window [title="MusicPlayer"] resize set 1250px 500px
-for_window [title="MusicPlayer"] move container to output primary
-for_window [title="MusicPlayer"] move position center, move left 325, move down 275
 
 bindsym $WIN+h split h
 bindsym $WIN+v split v
@@ -133,4 +120,7 @@ client.unfocused        $bg     $bg     $fg  $bg       $bg
 client.urgent           $bg     $bg     $fg  $bg       $bg
 client.placeholder      $bg     $bg     $fg  $bg       $bg
 
+exec_always --no-startup-id udiskie &
+exec_always --no-startup-id playerctld daemon
+exec_always --no-startup-id feh --bg-fill ~/walls/W007.jpg
 exec_always --no-startup-id dunst -config ~/.config/dunst/dunstrc

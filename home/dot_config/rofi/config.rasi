@@ -1,5 +1,3 @@
-@import "~/.cache/wal/colors-rofi-dark"
-
 configuration {
     location: 2;
     show-icons: true;
