@@ -8,7 +8,7 @@ SRC_BARS_DIR is config/bspwm/bars of a gh0stzk/dotfiles checkout
 home/dot_config/rice/bars of this repo. Only polybar bars are converted (the
 eww bars bar02/bar18 were ported by hand). Changes made:
   - include-file of bspwm/config/system.ini -> ../system.ini (made by rice.sh)
-  - wm-restack = bspwm -> i3
+  - wm-restack = bspwm -> i3, and override-redirect = true on every bar
   - every internal/bspwm module -> internal/i3 (occupied -> unfocused, empty
     and bspwm-only states dropped, focused style reused for "visible")
   - internal/mpd modules -> custom/script PlayerModule + a player-*.conf spec
@@ -202,7 +202,20 @@ def convert_modules(text, bar):
 def convert_config(text):
     text = text.replace("include-file = ../../config/system.ini", "include-file = ../system.ini")
     text = re.sub(r"(wm-restack\s*=\s*)bspwm", r"\1i3", text)
-    return text
+    # i3 stacks dock windows full-width along the top/bottom edge, which breaks
+    # floating, offset and side-by-side bars. Unmanaged bars keep their exact
+    # geometry; rice.sh reserves the space with i3 gaps instead.
+    text = re.sub(r"^(\s*override-redirect\s*=\s*).*$", r"\1true", text, flags=re.M)
+    out = []
+    for header, lines in sections(text):
+        if header:
+            out.append(header)
+        if header and header.startswith("[bar/") and not any(
+            kv(l)[0] == "override-redirect" for l in lines
+        ):
+            lines = ["override-redirect = true"] + lines
+        out.extend(lines)
+    return "\n".join(out) + "\n"
 
 
 HEADER = (

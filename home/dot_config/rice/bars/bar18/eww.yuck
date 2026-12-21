@@ -267,7 +267,9 @@
 						:anchor "left center"
 						:height "90%"
 						:width "47px")
-	:reserve (struts :distance "60px"
-					 :side "left")
-	:wm-ignore false
+;; i3 cannot dock a vertical bar: the bar is unmanaged and rice.sh reserves
+;; the strut below with i3 gaps.
+	:stacking "bg"
+	:reserve (struts :distance "60px" :side "left")
+	:wm-ignore true
 	(bar :monitor monitor))

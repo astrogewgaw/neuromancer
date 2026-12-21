@@ -53,7 +53,7 @@ launch() {
 		done
 	elif [ -f "$dir/eww.yuck" ]; then
 		eww_workspaces "$dir"
-		eww -c "$dir" daemon
+		eww -c "$dir" daemon >/dev/null 2>&1
 		for m in $(outputs); do
 			eww -c "$dir" open bar --id "$m" --arg monitor="$m"
 		done

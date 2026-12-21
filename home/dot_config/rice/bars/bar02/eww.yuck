@@ -321,10 +321,11 @@
 						:width "100%"
 						:anchor "top center")
 
+;; i3 cannot place eww docks like bspwm: the bar is unmanaged and rice.sh
+;; reserves the strut below with i3 gaps.
 	:stacking "bg"
 	:reserve (struts :distance "70px" :side "top")
-	:windowtype "dock"
-	:wm-ignore false
+	:wm-ignore true
   (allbars :monitor monitor))
 
 (defwindow audio_ctl
