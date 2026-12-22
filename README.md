@@ -53,7 +53,7 @@ chezmoi init astrogewgaw/neuromancer
 chezmoi diff
 ```
 
-[`neuromancer.sh`](neuromancer.sh) installs the packages, fonts and Oh My Zsh. It expects the repository to be in `~/.local/share/chezmoi`, which is where chezmoi puts it.
+[`neuromancer.sh`](neuromancer.sh) installs the packages, fonts, and Oh My Zsh with its plugins. It expects the repository to be in `~/.local/share/chezmoi`, which is where chezmoi puts it.
 
 > [!WARNING]
 > The script starts working as soon as you run it, without asking for confirmation. It overwrites `/etc/pacman.conf` and `/etc/X11/xorg.conf.d/10-monitor.conf`, modifies the pacman keyring, upgrades the whole system, and installs repository and AUR packages with `--noconfirm`. Read it first, and trim the package lists to taste.
@@ -65,19 +65,13 @@ chezmoi apply
 
 Logging in on the first virtual terminal then starts X and i3 automatically.
 
-### Not installed by the script
-
-The configuration also uses these, which you have to install yourself:
-
-- **Packages:** `neovim`, `yazi`, `xdotool`, `pavucontrol`, `python-gobject`, `libpulse`, `xorg-server`, `xorg-xinit`.
-- **Oh My Zsh plugins:** [`zsh-autosuggestions`](https://github.com/zsh-users/zsh-autosuggestions) and [`zsh-syntax-highlighting`](https://github.com/zsh-users/zsh-syntax-highlighting).
-- **Wallpapers:** put your own images in `~/walls`; see [Wallpapers](#wallpapers).
+The script doesn't provide any wallpapers. Put your own images in `~/walls`; see [Wallpapers](#wallpapers).
 
 ### Change these if you are not me
 
 - **Git identity:** the name, email and GitHub user in [`dot_gitconfig`](home/dot_gitconfig).
 - **Home directory:** `/home/upanda` is hardcoded in [`dot_zshrc`](home/dot_zshrc) and in the Claude Code entry of [`custom.lua`](home/dot_config/nvim/lua/plugins/custom.lua).
-- **Message of the day:** the last line of `dot_zshrc` runs `~/.bin/motd.sh`, which is not in this repository. Remove the line or supply your own script.
+- **Message of the day:** every new shell runs a random art script from [`~/.local/share/ascii`](home/dot_local/share/ascii), through [`motd.sh`](home/dot_bin/executable_motd.sh). Remove the last line of `dot_zshrc` if you don't want it.
 - **Monitors:** the workspaces in [`i3/config`](home/dot_config/i3/config) are tied to the outputs `eDP` and `HDMI-A-0`, and [`monitor.conf`](home/etc/monitor.conf) names `eDP-1` and `HDMI-1`. `xrandr` lists yours.
 - **Time zone:** `Asia/Kolkata` in [`peaclock/config`](home/dot_config/peaclock/config).
 - **Weather:** set `WEATHER_LOCATION` to a city. Otherwise [wttr.in](https://wttr.in) guesses it from your IP address.
@@ -223,6 +217,7 @@ Some additions of my own:
     ├── dot_bin/            scripts, installed to ~/.bin
     ├── dot_config/         application configs, installed to ~/.config
     │   └── rice/           rices, bars, picom configs and render modules
+    ├── dot_local/share/ascii/   terminal art shown by motd.sh in new shells
     ├── etc/                system files, copied to /etc by neuromancer.sh
     └── run_after_render-rice.sh   regenerates the rice after every apply
 ```

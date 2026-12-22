@@ -31,6 +31,7 @@ user() {
 paths[cz]="$HOME/.local/share/chezmoi"
 urls[yay]="https://aur.archlinux.org/yay-bin.git"
 urls[omz]="https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
+urls[zsh_plugins]="https://github.com/zsh-users"
 
 pkgs=(
   "alacritty"
@@ -42,6 +43,7 @@ pkgs=(
   "bottom"
   "brightnessctl"
   "cfitsio"
+  "chezmoi"
   "cmake"
   "cmatrix"
   "cool-retro-term"
@@ -76,19 +78,23 @@ pkgs=(
   "kitty"
   "lazygit"
   "libnma"
+  "libpulse"
   "man-db"
   "man-pages"
+  "neovim"
   "fastfetch"
   "networkmanager-openvpn"
   "okular"
   "openssh"
   "openvpn"
   "pamixer"
+  "pavucontrol"
   "papirus-icon-theme"
   "picom"
   "pacman-contrib"
   "playerctl"
   "polybar"
+  "python-gobject"
   "reflector"
   "ripgrep"
   "rofi"
@@ -108,7 +114,11 @@ pkgs=(
   "unzip"
   "vlc"
   "wget"
+  "xdotool"
+  "xorg-server"
+  "xorg-xinit"
   "xsel"
+  "yazi"
   "zellij"
   "zsh"
 )
@@ -194,6 +204,19 @@ install_omz() {
   fi
 }
 
+install_zsh_plugins() {
+  local omz="$HOME/.oh-my-zsh" plugin
+  for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    if [ -d "$omz/plugins/$plugin" ] || [ -d "$omz/custom/plugins/$plugin" ]; then
+      say "$plugin is already installed. Moving on..."
+    else
+      say "Installing $plugin..."
+      git clone --depth 1 "${urls[zsh_plugins]}/$plugin" "$omz/custom/plugins/$plugin"
+    fi
+  done
+  cls
+}
+
 install_nfs() {
   tempdir="$HOME/temp"
   fonts=("JetBrainsMono")
@@ -248,6 +271,7 @@ setup() {
   install_extras
   install_nfs
   install_omz
+  install_zsh_plugins
   install_rust_tools
   hi
 }
