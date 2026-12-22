@@ -182,6 +182,8 @@ def convert_ipc(lines, command, interval):
 
 
 def convert_modules(text, bar):
+    # Every popup goes through OpenApps, which places it next to the click.
+    text = re.sub(r"^([ \t]*click-\w+[ \t]*=[ \t]*)NetManagerDM[ \t]*$", r"\1OpenApps --netmanager", text, flags=re.M)
     res = []
     for header, lines in sections(text):
         body = "\n".join(lines)

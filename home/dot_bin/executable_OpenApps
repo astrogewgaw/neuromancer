@@ -3,20 +3,31 @@
 # tools of this setup (no bspwm, no MPD). Every popup opens right next to the
 # bar element that was clicked (see popup.sh), and a second click closes it.
 export PATH="$HOME/.bin:$PATH"
+
+# Detach from the caller: eww kills :onclick commands after 200 ms, which would
+# close a menu that is still open (and a slow first daemon start).
+if [ -z "${OPENAPPS_DETACHED:-}" ]; then
+	OPENAPPS_DETACHED=1 exec setsid -f "$0" "$@" </dev/null >/dev/null 2>&1
+fi
 TERMINAL=${TERMINAL:-kitty}
 EWW="$HOME/.config/eww"
 
 # float_win CLASS W H CMD...: run CMD (its WM_CLASS is CLASS) as a W x H popup at
 # the click. i3 floats these classes (see the i3 config); it is moved here once
 # mapped. float_term does the same for a kitty terminal of class CLASS.
+# $POPUP_AT="X Y" (absolute) overrides the position, e.g. one computed earlier.
 float_win() {
-	local cls=$1 w=$2 h=$3 id out x y ox oy
+	local cls=$1 w=$2 h=$3 id x y ox=0 oy=0
 	shift 3
 	if xdotool search --class "^$cls\$" >/dev/null 2>&1; then
 		i3-msg -q "[class=\"^$cls\$\"] kill"
 		return
 	fi
-	read -r out x y _ ox oy _ < <(popup.sh "$w" "$h")
+	if [ -n "${POPUP_AT:-}" ]; then
+		read -r x y <<<"$POPUP_AT"
+	else
+		read -r _ x y _ ox oy _ < <(popup.sh "$w" "$h")
+	fi
 	"$@" >/dev/null 2>&1 &
 	# Wait until i3 manages the window (X can map it a moment earlier), then place it.
 	for _ in $(seq 100); do
@@ -30,9 +41,11 @@ float_win() {
 float_term() { # CLASS W H CMD...
 	local cls=$1 w=$2 h=$3
 	shift 3
-	# Start at the final size: TUIs like nmtui do not always redraw on resize.
+	# Start at the final size (TUIs do not always redraw on resize), and close
+	# without kitty's "Close OS window?" prompt when the bar toggles it away.
 	float_win "$cls" "$w" "$h" kitty --class "$cls" -o remember_window_size=no \
-		-o initial_window_width="$w" -o initial_window_height="$h" "$@"
+		-o initial_window_width="$w" -o initial_window_height="$h" \
+		-o confirm_os_window_close=0 "$@"
 }
 
 # rofi_place W H: theme-str that puts a W x H rofi window at the click.
@@ -58,6 +71,26 @@ rofi_wide() {
 	rofi_at "$ax" "$y" "$aw" "$1" "$side" "$oh"
 }
 
+# scratch_term CLASS W H CMD...: like float_term, but the window is kept alive in
+# i3's scratchpad: a click shows it at the click, the next click hides it again
+# (ncspot keeps playing). Started on the first click.
+scratch_term() {
+	local cls=$1 w=$2 h=$3 state x y ox oy
+	shift 3
+	state=$(i3-msg -t get_tree | jq -r --arg c "$cls" '
+		[recurse(.nodes[]?, .floating_nodes[]?) | select(.type == "workspace")
+		 | select(any(recurse(.nodes[]?, .floating_nodes[]?); .window_properties?.class? == $c))
+		 | if .name == "__i3_scratch" then "hidden" else "shown" end] | first // "none"')
+	case "$state" in
+	shown) i3-msg -q "[class=\"^$cls\$\"] move scratchpad" ;;
+	hidden)
+		read -r _ x y _ ox oy _ < <(popup.sh "$w" "$h")
+		i3-msg -q "[class=\"^$cls\$\"] scratchpad show, resize set $w px $h px, move position $((ox + x)) px $((oy + y)) px"
+		;;
+	none) float_term "$cls" "$w" "$h" "$@" ;;
+	esac
+}
+
 # eww_popup WINDOW W H: open/close an eww window of the dashboard config at the click.
 eww_popup() {
 	local win=$1 out x y
@@ -77,9 +110,17 @@ case "$1" in
 --bluetooth) pkill -x rofi || ROFI_PLACE=$(rofi_place 640 356) rofi-bluetooth ;;
 --usercard | --KeyHelp) eww_popup dashboard 420 826 ;;
 --player) eww_popup music 399 194 ;;
---music) float_term Popup-Music 656 343 ncspot ;;
---checkupdates) float_term Popup-Updates 390 405 Updates --print-updates ;;
---netmanager) float_term Popup-Network 720 480 nmtui ;;
+--music) scratch_term Popup-Music 656 343 ncspot ;;
+--checkupdates)
+	# Cached list in rofi (instant); "Upgrade now" opens yay in a terminal at
+	# the same spot (placed now: the pointer is on the menu by then).
+	pkill -x rofi && exit
+	read -r _ ux uy _ ox oy _ < <(popup.sh 900 560)
+	if [ "$(ROFI_PLACE=$(rofi_place 640 356) Updates --menu)" = upgrade ]; then
+		POPUP_AT="$((ox + ux)) $((oy + uy))" float_term Popup-Upgrade 900 560 Updates --upgrade
+	fi
+	;;
+--netmanager) pkill -x rofi || ROFI_PLACE=$(rofi_place 538 384) NetManagerDM ;;
 --fetch) float_term Popup-Fetch 369 601 --hold fastfetch ;;
 --terminal) $TERMINAL ;;
 --floating) float_term Popup-Term 696 399 ;;

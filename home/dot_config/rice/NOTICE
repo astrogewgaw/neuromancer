@@ -16,6 +16,10 @@ not under this repository's MIT license. It covers:
   - ../rofi/{PowerMenu,Bluetooth}.rasi, ~/.bin/PowerMenu   power menu
   - ~/.bin/rofi-bluetooth    bluetooth menu (originally by Nick Clyde, GPL-3.0)
   - ../eww/player.yuck, ../eww/_player.scss   music player widget (MPD -> playerctl)
+  - ../rofi/NetManagerDM.rasi, ../networkmanager-dmenu/config.ini   network menu
+  - ~/.bin/NetManagerDM      networkmanager_dmenu by firecat53 (MIT license,
+                             https://github.com/firecat53/networkmanager-dmenu),
+                             as shipped by gh0stzk; only its config path changed
 
 The rice wallpapers are not in this repository. They were copied from
 gh0stzk/dotfiles (config/bspwm/rices/<rice>/walls/wall-NN.webp) into ~/walls

@@ -1,0 +1,8 @@
+#!/bin/sh
+# rofi with the placement OpenApps computed for the clicked bar element
+# ($ROFI_PLACE). Named "rofi" because NetManagerDM checks the launcher's name
+# to enable its rofi-only features.
+if [ -n "${ROFI_PLACE:-}" ]; then
+	exec /usr/bin/rofi -theme-str "$ROFI_PLACE" "$@"
+fi
+exec /usr/bin/rofi "$@"

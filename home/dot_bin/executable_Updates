@@ -3,6 +3,10 @@
 #   Updates --module         print the cached count; refresh it in the background if stale
 #   Updates --sync-polybar   refresh the count now
 #   Updates --print-updates  refresh and list the updates (for a terminal)
+#   Updates --menu           rofi list of the cached updates (instant); prints
+#                            "upgrade" if "Upgrade now" was picked. Placement:
+#                            $ROFI_PLACE (from OpenApps).
+#   Updates --upgrade        run the upgrade (yay -Syu) in the current terminal
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/Updates.txt"
 MAX_AGE=1800
 
@@ -22,6 +26,34 @@ case "$1" in
 	cat "$CACHE" 2>/dev/null || echo 0
 	;;
 --sync-polybar) refresh ;;
+--menu)
+	while :; do
+		n=$(cat "$CACHE" 2>/dev/null || echo 0)
+		age=$((($(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || date +%s)) / 60))
+		if [ "${n:-0}" -gt 0 ]; then upgrade="󰚰  Upgrade now ($n)"; else upgrade="󰄬  Up to date"; fi
+		check="󰑐  Check again (last checked ${age} min ago)"
+		sel=$({
+			printf '%s\n%s\n' "$upgrade" "$check"
+			sed 's/ -> /  →  /' "$CACHE.list" 2>/dev/null
+		} | rofi -dmenu -i -p "Updates" -theme "$HOME/.config/rofi/Bluetooth.rasi" \
+			-theme-str "${ROFI_PLACE:-} textbox-prompt-colon { str: \"󰏗\"; }" -no-custom)
+		case "$sel" in
+		"$check")
+			dunstify -u low -h string:x-dunst-stack-tag:updates "Updates" "Checking for updates..."
+			refresh
+			dunstify -u low -h string:x-dunst-stack-tag:updates "Updates" "$(cat "$CACHE") pending"
+			;;
+		"$upgrade") [ "${n:-0}" -gt 0 ] && echo upgrade; break ;;
+		*) break ;;
+		esac
+	done
+	;;
+--upgrade)
+	yay -Syu
+	refresh
+	printf '\n\033[2mPress Enter to close...\033[0m\n'
+	read -r _
+	;;
 --print-updates)
 	if refresh && [ -s "$CACHE.list" ]; then
 		printf '\033[1;33mThere are %s updates available:\033[0m\n\n' "$(cat "$CACHE")"
