@@ -228,6 +228,15 @@ install_nfs() {
   cls
 }
 
+install_rust_tools() {
+  # Neovim's Rust support (rustaceanvim) needs rust-analyzer from rustup.
+  if type -p rustup &>/dev/null; then
+    say "Adding rust-analyzer to the Rust toolchain..."
+    rustup component add rust-analyzer
+    cls
+  fi
+}
+
 setup() {
   hi
 
@@ -239,6 +248,7 @@ setup() {
   install_extras
   install_nfs
   install_omz
+  install_rust_tools
   hi
 }
 

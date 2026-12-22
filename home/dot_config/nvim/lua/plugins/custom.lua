@@ -28,7 +28,7 @@ return {
         clangd = {},
         texlab = {},
         marksman = {},
-        julials = { enabled = false },
+        julials = { enabled = false }, -- JETLS below; lang.julia's server stays off
         jetls = {
           mason = false,
           cmd = { vim.fn.expand("~/.julia/bin/jetls"), "serve" },
@@ -57,7 +57,6 @@ return {
         "c",
         "go",
         "vim",
-        "org",
         "cpp",
         "css",
         "lua",
@@ -94,13 +93,8 @@ return {
     dependencies = { "moyiz/blink-emoji.nvim" },
     opts = {
       sources = {
-        default = {
-          "lsp",
-          "path",
-          "emoji",
-          "buffer",
-          "snippets",
-        },
+        -- LazyVim already lists lsp, path, snippets and buffer; only add emoji.
+        default = { "emoji" },
         providers = {
           emoji = {
             name = "Emoji",
@@ -121,10 +115,12 @@ return {
       formatters_by_ft = {
         sh = { "shfmt" },
         lua = { "stylua" },
-        python = { "black" },
+        python = { "ruff_organize_imports", "ruff_format" },
         c = { "clang_format" },
         fish = { "fish_indent" },
         cmake = { "cmake_format" },
+        -- JETLS formats with Runic; its first call in a session takes ~6 s.
+        julia = { lsp_format = "prefer", timeout_ms = 10000 },
       },
     },
   },
