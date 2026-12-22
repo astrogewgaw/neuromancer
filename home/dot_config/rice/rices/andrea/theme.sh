@@ -44,6 +44,9 @@ arch_icon="#0f94d2"
 # Bar
 main_bar="bar02"
 
+# Neovim (light rice: kanagawa-lotus is hard to read on it)
+nvim_colorscheme="catppuccin-latte"
+
 # Bspwm options
 BORDER_WIDTH="0"		# Bspwm border
 TOP_PADDING="1"

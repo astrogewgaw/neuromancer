@@ -44,6 +44,9 @@ arch_icon="#0f94d2"
 # Bar
 main_bar="bar01"
 
+# Neovim (light rice: matches its Rosé Pine Dawn palette)
+nvim_colorscheme="rose-pine-dawn"
+
 # Bspwm options
 BORDER_WIDTH="0"		# Bspwm border
 TOP_PADDING="1"

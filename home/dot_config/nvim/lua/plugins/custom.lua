@@ -2,7 +2,10 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "kanagawa",
+      -- Follows the active rice (see lua/config/rice.lua).
+      colorscheme = function()
+        require("config.rice").apply()
+      end,
     },
   },
   {
