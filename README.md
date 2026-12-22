@@ -11,12 +11,227 @@
 
 > Neuro from the nerves, the silver paths. Romancer. Necromancer. I call up the dead.[^1]
 
-These are my dot files, for the machine that I use to plug into the Matrix[^2]. Feel free to use anything, but beware: don't copy stuff blindly, lest they break your system. For a list of the packages I install, have a look at [`neuromancer.sh`](neuromancer.sh).
+These are my dot files, for the machine that I use to plug into the Matrix[^2]. Feel free to use anything, but beware: don't copy stuff blindly, lest they break your system.
 
-The desktop is i3 with switchable themes ("rices") ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles): `Win+Shift+t` picks a rice, `Win+Shift+w` a wallpaper, `Win+c` opens the dashboard and `Win+b` toggles the bar. Those ported files are GPL-3.0, not MIT; see [`home/dot_config/rice/NOTICE`](home/dot_config/rice/NOTICE).
+The machine runs Arch Linux with i3 on X11, and the files are managed with [chezmoi](https://chezmoi.io). The desktop has 11 switchable themes ("rices"), ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles). Picking one recolours everything, from the bar and window borders to the terminals and Neovim.
+
+New here? Press `Win+Shift+t` to pick a rice, `Win+Shift+w` to pick a wallpaper, `Win+c` to open the dashboard and `Win+b` to toggle the bar.
+
+</div>
+</div>
+
+<br clear="right"/>
+
+## What's inside
+
+| Role | Tool | Configuration |
+| --- | --- | --- |
+| Window manager | [i3](https://i3wm.org) | [`i3/config`](home/dot_config/i3/config) |
+| Bars | [polybar](https://github.com/polybar/polybar) or [eww](https://github.com/elkowar/eww), depending on the rice | [`rice/bars`](home/dot_config/rice/bars) |
+| Dashboard and music widget | eww | [`eww`](home/dot_config/eww) |
+| Compositor | [picom](https://github.com/yshui/picom) | [`rice/picom`](home/dot_config/rice/picom) |
+| Launcher and menus | [rofi](https://github.com/davatorium/rofi) | [`rofi`](home/dot_config/rofi) |
+| Notifications | [dunst](https://dunst-project.org) | [`dunst/dunstrc`](home/dot_config/dunst/dunstrc) |
+| Terminals | [kitty](https://sw.kovidgoyal.net/kitty/) (main), [Alacritty](https://alacritty.org) | [`kitty.conf`](home/dot_config/kitty/kitty.conf), [`alacritty.toml`](home/dot_config/alacritty.toml) |
+| Shell | zsh, [Oh My Zsh](https://ohmyz.sh), [atuin](https://atuin.sh) | [`dot_zshrc`](home/dot_zshrc) |
+| Editor | [Neovim](https://neovim.io) with [LazyVim](https://www.lazyvim.org) | [`nvim`](home/dot_config/nvim) |
+| File manager | [yazi](https://yazi-rs.github.io) | [`yazi.toml`](home/dot_config/yazi/yazi.toml) |
+| System monitor | [bottom](https://github.com/ClementTsang/bottom) | [`bottom.toml`](home/dot_config/bottom/bottom.toml) |
+| Music | [ncspot](https://github.com/hrkfdn/ncspot) | [`ncspot/config.toml`](home/dot_config/ncspot/config.toml) |
+| Clock and timer | [peaclock](https://github.com/octobanana/peaclock) | [`peaclock/config`](home/dot_config/peaclock/config) |
+| Git | git with [delta](https://github.com/dandavison/delta) | [`dot_gitconfig`](home/dot_gitconfig) |
+
+The scripts that tie these together are in [`home/dot_bin`](home/dot_bin), which becomes `~/.bin`.
+
+## Installation
+
+Fetch the files with chezmoi and look at what would change before applying anything:
+
+```sh
+sudo pacman -S --needed git chezmoi
+chezmoi init astrogewgaw/neuromancer
+chezmoi diff
+```
+
+[`neuromancer.sh`](neuromancer.sh) installs the packages, fonts and Oh My Zsh. It expects the repository to be in `~/.local/share/chezmoi`, which is where chezmoi puts it.
+
+> [!WARNING]
+> The script starts working as soon as you run it, without asking for confirmation. It overwrites `/etc/pacman.conf` and `/etc/X11/xorg.conf.d/10-monitor.conf`, modifies the pacman keyring, upgrades the whole system, and installs repository and AUR packages with `--noconfirm`. Read it first, and trim the package lists to taste.
+
+```sh
+bash ~/.local/share/chezmoi/neuromancer.sh
+chezmoi apply
+```
+
+Logging in on the first virtual terminal then starts X and i3 automatically.
+
+### Not installed by the script
+
+The configuration also uses these, which you have to install yourself:
+
+- **Packages:** `neovim`, `yazi`, `xdotool`, `pavucontrol`, `python-gobject`, `libpulse`, `xorg-server`, `xorg-xinit`.
+- **Oh My Zsh plugins:** [`zsh-autosuggestions`](https://github.com/zsh-users/zsh-autosuggestions) and [`zsh-syntax-highlighting`](https://github.com/zsh-users/zsh-syntax-highlighting).
+- **Wallpapers:** put your own images in `~/walls`; see [Wallpapers](#wallpapers).
+
+### Change these if you are not me
+
+- **Git identity:** the name, email and GitHub user in [`dot_gitconfig`](home/dot_gitconfig).
+- **Home directory:** `/home/upanda` is hardcoded in [`dot_zshrc`](home/dot_zshrc) and in the Claude Code entry of [`custom.lua`](home/dot_config/nvim/lua/plugins/custom.lua).
+- **Message of the day:** the last line of `dot_zshrc` runs `~/.bin/motd.sh`, which is not in this repository. Remove the line or supply your own script.
+- **Monitors:** the workspaces in [`i3/config`](home/dot_config/i3/config) are tied to the outputs `eDP` and `HDMI-A-0`, and [`monitor.conf`](home/etc/monitor.conf) names `eDP-1` and `HDMI-1`. `xrandr` lists yours.
+- **Time zone:** `Asia/Kolkata` in [`peaclock/config`](home/dot_config/peaclock/config).
+- **Weather:** set `WEATHER_LOCATION` to a city. Otherwise [wttr.in](https://wttr.in) guesses it from your IP address.
+
+## Rices
+
+| Rice | Colour scheme | Bar |
+| --- | --- | --- |
+| [`aline`](home/dot_config/rice/rices/aline/theme.sh) | Rosé Pine Dawn (light) | polybar, top |
+| [`andrea`](home/dot_config/rice/rices/andrea/theme.sh) | Unnamed light scheme; Neovim uses Catppuccin Latte | eww, top |
+| [`brenda`](home/dot_config/rice/rices/brenda/theme.sh) | Everforest | polybar, top |
+| [`cristina`](home/dot_config/rice/rices/cristina/theme.sh) | Rosé Pine Moon | polybar, bottom |
+| [`cynthia`](home/dot_config/rice/rices/cynthia/theme.sh) | Kanagawa Dragon | polybar, top and bottom |
+| [`emilia`](home/dot_config/rice/rices/emilia/theme.sh) | Tokyo Night (**default rice**) | polybar, top |
+| [`karla`](home/dot_config/rice/rices/karla/theme.sh) | Zombie-Night | polybar, top, in three pieces |
+| [`pamela`](home/dot_config/rice/rices/pamela/theme.sh) | Lovelace | polybar, top, in six pieces |
+| [`silvia`](home/dot_config/rice/rices/silvia/theme.sh) | Gruvbox | polybar, top |
+| [`varinka`](home/dot_config/rice/rices/varinka/theme.sh) | Monochrome | polybar, top |
+| [`z0mbi3`](home/dot_config/rice/rices/z0mbi3/theme.sh) | Decay (decayce) | eww, left |
+
+<details>
+<summary><b>Previews</b> (made by gh0stzk, so the details differ from this i3 port)</summary>
+<br/>
+<table>
+<tr>
+<td align="center"><img src="home/dot_config/rice/rices/aline/preview.webp" width="180" alt="Preview of the aline rice"/><br/><code>aline</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/andrea/preview.webp" width="180" alt="Preview of the andrea rice"/><br/><code>andrea</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/brenda/preview.webp" width="180" alt="Preview of the brenda rice"/><br/><code>brenda</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/cristina/preview.webp" width="180" alt="Preview of the cristina rice"/><br/><code>cristina</code></td>
+</tr>
+<tr>
+<td align="center"><img src="home/dot_config/rice/rices/cynthia/preview.webp" width="180" alt="Preview of the cynthia rice"/><br/><code>cynthia</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/emilia/preview.webp" width="180" alt="Preview of the emilia rice"/><br/><code>emilia</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/karla/preview.webp" width="180" alt="Preview of the karla rice"/><br/><code>karla</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/pamela/preview.webp" width="180" alt="Preview of the pamela rice"/><br/><code>pamela</code></td>
+</tr>
+<tr>
+<td align="center"><img src="home/dot_config/rice/rices/silvia/preview.webp" width="180" alt="Preview of the silvia rice"/><br/><code>silvia</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/varinka/preview.webp" width="180" alt="Preview of the varinka rice"/><br/><code>varinka</code></td>
+<td align="center"><img src="home/dot_config/rice/rices/z0mbi3/preview.webp" width="180" alt="Preview of the z0mbi3 rice"/><br/><code>z0mbi3</code></td>
+</tr>
+</table>
+</details>
+
+### Switching
+
+Press `Win+Shift+t`, or use [`rice.sh`](home/dot_bin/executable_rice.sh):
+
+| Command | What it does |
+| --- | --- |
+| `rice.sh <name>` | Switch to a rice |
+| `rice.sh --menu` | Pick a rice with rofi |
+| `rice.sh --list` | List the available rices |
+| `rice.sh --current` | Print the active rice |
+| `rice.sh --restore` | Re-apply the active rice (i3 does this at startup) |
+| `rice.sh --render-only` | Regenerate the colour files without reloading anything |
+
+### How it works
+
+Each rice is a single `theme.sh` with its colours, fonts, bar, and picom, dunst and rofi options. `rice.sh` reads it and runs every script in [`rice/modules`](home/dot_config/rice/modules), each of which writes the generated files for one part of the desktop. Many of them go to `~/.cache/rice`, and the main configs include them. It then sets the wallpaper and reloads the running programs, including any open Neovim.
+
+Don't edit the generated files, since the next switch overwrites them. `chezmoi apply` regenerates them too, but reloads nothing; run `rice.sh --restore` for that.
+
+To add a rice, copy a directory in [`rice/rices`](home/dot_config/rice/rices), edit its `theme.sh`, and replace `preview.webp`, which the menu shows. `main_bar` selects one of the layouts in [`rice/bars`](home/dot_config/rice/bars). The optional `nvim_colorscheme` sets Neovim's colour scheme; without it, Neovim uses Kanagawa, light or dark to match the background.
+
+### Wallpapers
+
+`Win+Shift+w` picks a wallpaper from `~/walls`, and the choice is remembered separately for each rice. The images are not in this repository. The defaults come from gh0stzk's dotfiles, and [`NOTICE`](home/dot_config/rice/NOTICE) lists which file is which. If a rice's default is missing, the first image in `~/walls` is used.
+
+## Keybindings
+
+These are the main ones; [`i3/config`](home/dot_config/i3/config) has them all. Focus moves with the arrow keys, not `hjkl`: `Win+h` splits and `Win+l` locks the screen.
+
+| Keys | Action |
+| --- | --- |
+| **Applications** | |
+| `Win+Return` | Terminal (kitty) |
+| `Win+d` | Application launcher |
+| `Print` | Screenshot (flameshot) |
+| `Win+l` | Lock the screen |
+| **Desktop** | |
+| `Win+c` | Dashboard |
+| `Win+b` | Show or hide the bar |
+| `Win+Shift+t` | Pick a rice |
+| `Win+Shift+w` | Pick a wallpaper |
+| `Win+Shift+c` / `Win+Shift+r` | Reload / restart i3 |
+| **Windows** | |
+| `Win+arrows` | Move focus |
+| `Win+Shift+arrows` | Move the window |
+| `Win+Shift+q` | Close the window |
+| `Win+f` | Toggle fullscreen |
+| `Win+Shift+space` | Toggle floating |
+| `Win+space` | Switch focus between tiled and floating windows |
+| `Win+r` | Resize mode: arrows resize, `Shift` takes bigger steps, `Esc` leaves |
+| **Layout** | |
+| `Win+h` / `Win+v` | Split horizontally / vertically |
+| `Win+w` / `Win+s` / `Win+e` | Tabbed / stacked / split layout |
+| `Win+a` | Focus the parent container |
+| **Workspaces** | |
+| `Win+1` … `Win+0` | Go to workspace 1 … 10 |
+| `Win+Shift+1` … `Win+Shift+0` | Move the window to workspace 1 … 10 |
+
+Odd workspaces open on the laptop screen and even ones on the external monitor. The volume, brightness and media keys work as labelled.
+
+## Bar and popups
+
+Clicking an element of the bar opens its popup right next to it, and clicking again closes it. What is clickable depends on the bar, but between them they cover:
+
+- **Menus:** applications, Wi-Fi, Bluetooth, power, rices, and pending pacman and AUR updates.
+- **Widgets:** the dashboard and a music player.
+- **Windows:** ncspot, which keeps playing while hidden, and the volume mixer.
+
+Music controls go through `playerctl`, so they work with any MPRIS player, such as ncspot, Firefox or VLC. [`OpenApps`](home/dot_bin/executable_OpenApps) defines all the click actions.
+
+## Neovim
+
+The setup is LazyVim with extras for the languages I use, and its colour scheme follows the rice.
+
+| Language | Setup |
+| --- | --- |
+| Python | basedpyright for types, ruff for linting and formatting |
+| Julia | [JETLS](https://github.com/aviatesk/JETLS.jl), expected at `~/.julia/bin/jetls` |
+| Rust | LazyVim's Rust extra, with rust-analyzer from rustup |
+| Go | LazyVim's Go extra |
+| C and C++ | clangd, clang-format |
+| LaTeX | vimtex and texlab; compiles with tectonic on save, opens in Okular |
+| Quarto | quarto-nvim, with completion and diagnostics inside code cells |
+
+Some additions of my own:
+
+- **REPL:** `<leader>rr` toggles a Python or Julia REPL in a split. `<leader>rl` sends the line, `<leader>rs` the selection, `<leader>rc` the current `# %%` cell and `<leader>rf` the file.
+- **Unicode input:** `\alpha<Tab>` becomes `α`, as in the Julia REPL, in Julia, Markdown and Quarto files.
+- **Claude Code:** `<leader>ac` toggles it, `<leader>as` sends the selection, and `<leader>aa` / `<leader>ad` accept or reject a diff.
+- **Moving lines:** `Alt+Up` and `Alt+Down`.
+
+## Repository layout
+
+```text
+.
+├── neuromancer.sh          installs packages, fonts and Oh My Zsh
+├── tools/convert_bars.py   ports gh0stzk's polybar layouts from bspwm to i3
+└── home/                   what chezmoi manages (set by .chezmoiroot)
+    ├── dot_bin/            scripts, installed to ~/.bin
+    ├── dot_config/         application configs, installed to ~/.config
+    │   └── rice/           rices, bars, picom configs and render modules
+    ├── etc/                system files, copied to /etc by neuromancer.sh
+    └── run_after_render-rice.sh   regenerates the rice after every apply
+```
+
+chezmoi encodes file attributes in names: `dot_zshrc` becomes `~/.zshrc`, and `executable_rice.sh` becomes an executable `rice.sh`.
+
+## Licence
+
+My own files are under the [MIT licence](LICENSE). The files ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles) are under [GPL-3.0](home/dot_config/rice/LICENSE.GPL-3.0), not MIT, and [`networkmanager_dmenu`](https://github.com/firecat53/networkmanager-dmenu) by firecat53 is MIT. [`NOTICE`](home/dot_config/rice/NOTICE) lists what came from where.
 
 [^1]: Gibson, William. Neuromancer. ACE, July 1984. p. 243-244.
 [^2]: Art (on the right) by [*Jason Gonzalez*](https://www.instagram.com/deathburger).
-
-</div>
-</div>
