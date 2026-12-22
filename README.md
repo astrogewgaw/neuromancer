@@ -38,6 +38,7 @@ New here? Press `Win+Shift+t` to pick a rice, `Win+Shift+w` to pick a wallpaper,
 | File manager | [yazi](https://yazi-rs.github.io) | [`yazi.toml`](home/dot_config/yazi/yazi.toml) |
 | System monitor | [bottom](https://github.com/ClementTsang/bottom) | [`bottom.toml`](home/dot_config/bottom/bottom.toml) |
 | Music | [ncspot](https://github.com/hrkfdn/ncspot) | [`ncspot/config.toml`](home/dot_config/ncspot/config.toml) |
+| System information | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | [`fastfetch/config.jsonc`](home/dot_config/fastfetch/config.jsonc) |
 | Clock and timer | [peaclock](https://github.com/octobanana/peaclock) | [`peaclock/config`](home/dot_config/peaclock/config) |
 | Git | git with [delta](https://github.com/dandavison/delta) | [`dot_gitconfig`](home/dot_gitconfig) |
 
@@ -45,25 +46,33 @@ The scripts that tie these together are in [`home/dot_bin`](home/dot_bin), which
 
 ## Installation
 
-Fetch the files with chezmoi and look at what would change before applying anything:
+[`neuromancer.sh`](neuromancer.sh) rebuilds the whole system on top of a fresh Arch Linux:
+
+1. Install Arch with `archinstall`, using the **Minimal** profile. Choose **NetworkManager** for the network, and create a user with sudo rights.
+2. Reboot, log in as that user, and connect to the internet; `nmtui` sets up Wi-Fi.
+3. Download the script and read it, then run it as your user, not as root:
+
+   ```sh
+   curl -fLO https://raw.githubusercontent.com/astrogewgaw/neuromancer/main/neuromancer.sh
+   less neuromancer.sh
+   bash neuromancer.sh
+   ```
+
+4. Reboot. [ly](https://codeberg.org/fairyglade/ly) asks for your password and starts i3.
+
+The script installs the packages, Oh My Zsh with its plugins, and the toolchains (Rust, Julia, micromamba, TinyTeX and Claude Code). It then applies the dotfiles with chezmoi and enables the system services. A step that fails doesn't stop it; it lists the failures at the end, and can be run again.
+
+> [!WARNING]
+> The script starts working as soon as you run it, without asking for confirmation. It upgrades the whole system, installs repository and AUR packages with `--noconfirm`, and runs the toolchains' own installers from the internet. It overwrites your dotfiles, `/etc/pacman.conf`, and the keyboard, monitor, TrackPoint, touchpad, zram and Wi-Fi driver settings in `/etc`. It also replaces the login prompt on the first virtual terminal with ly, and makes zsh your login shell. Trim the package lists to taste; the `hardware` list and some of the files in [`home/etc`](home/etc) are specific to my AMD ThinkPad.
+
+To use only the dotfiles, skip the script and let chezmoi show you what would change before applying anything:
 
 ```sh
 sudo pacman -S --needed git chezmoi
 chezmoi init astrogewgaw/neuromancer
 chezmoi diff
-```
-
-[`neuromancer.sh`](neuromancer.sh) installs the packages, fonts, and Oh My Zsh with its plugins. It expects the repository to be in `~/.local/share/chezmoi`, which is where chezmoi puts it.
-
-> [!WARNING]
-> The script starts working as soon as you run it, without asking for confirmation. It overwrites `/etc/pacman.conf` and `/etc/X11/xorg.conf.d/10-monitor.conf`, modifies the pacman keyring, upgrades the whole system, and installs repository and AUR packages with `--noconfirm`. Read it first, and trim the package lists to taste.
-
-```sh
-bash ~/.local/share/chezmoi/neuromancer.sh
 chezmoi apply
 ```
-
-Logging in on the first virtual terminal then starts X and i3 automatically.
 
 The script doesn't provide any wallpapers. Put your own images in `~/walls`; see [Wallpapers](#wallpapers).
 
@@ -71,8 +80,8 @@ The script doesn't provide any wallpapers. Put your own images in `~/walls`; see
 
 - **Git identity:** the name, email and GitHub user in [`dot_gitconfig`](home/dot_gitconfig).
 - **Home directory:** `/home/upanda` is hardcoded in [`dot_zshrc`](home/dot_zshrc) and in the Claude Code entry of [`custom.lua`](home/dot_config/nvim/lua/plugins/custom.lua).
-- **Message of the day:** every new shell runs a random art script from [`~/.local/share/ascii`](home/dot_local/share/ascii), through [`motd.sh`](home/dot_bin/executable_motd.sh). Remove the last line of `dot_zshrc` if you don't want it.
-- **Monitors:** the workspaces in [`i3/config`](home/dot_config/i3/config) are tied to the outputs `eDP` and `HDMI-A-0`, and [`monitor.conf`](home/etc/monitor.conf) names `eDP-1` and `HDMI-1`. `xrandr` lists yours.
+- **Message of the day:** every new shell shows system information next to random art from [`~/.local/share/ascii`](home/dot_local/share/ascii), through [`motd.sh`](home/dot_bin/executable_motd.sh). Remove the last line of `dot_zshrc` if you don't want it.
+- **Monitors:** the workspaces in [`i3/config`](home/dot_config/i3/config) and [`monitor.conf`](home/etc/monitor.conf) are tied to the outputs `eDP` and `HDMI-A-0`. `xrandr` lists yours.
 - **Time zone:** `Asia/Kolkata` in [`peaclock/config`](home/dot_config/peaclock/config).
 - **Weather:** set `WEATHER_LOCATION` to a city. Otherwise [wttr.in](https://wttr.in) guesses it from your IP address.
 
@@ -211,7 +220,7 @@ Some additions of my own:
 
 ```text
 .
-├── neuromancer.sh          installs packages, fonts and Oh My Zsh
+├── neuromancer.sh          rebuilds the system on a fresh Arch Linux
 ├── tools/convert_bars.py   ports gh0stzk's polybar layouts from bspwm to i3
 └── home/                   what chezmoi manages (set by .chezmoiroot)
     ├── dot_bin/            scripts, installed to ~/.bin

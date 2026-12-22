@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Rebuilds my system on top of a fresh Arch Linux, installed with archinstall's
+# Minimal profile. See the README before running it.
+
 STATUS="enabled"
 
 declare -A urls
@@ -21,23 +24,28 @@ hi() {
 
 cls() { printf "\e[2J\e[H"; }
 say() { printf '\e[1m%s\e[m\n' "$1"; }
-host() { printf '%s' "${HOSTNAME:-$(hostname)}"; }
 
-user() {
-  : \\u
-  printf '%s' "${_@P}"
-}
+repo="astrogewgaw/neuromancer"
 
 paths[cz]="$HOME/.local/share/chezmoi"
-urls[yay]="https://aur.archlinux.org/yay-bin.git"
-urls[omz]="https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
-urls[zsh_plugins]="https://github.com/zsh-users"
 
+urls[rustup]="https://sh.rustup.rs"
+urls[claude]="https://claude.ai/install.sh"
+urls[juliaup]="https://install.julialang.org"
+urls[zsh_plugins]="https://github.com/zsh-users"
+urls[yay]="https://aur.archlinux.org/yay-bin.git"
+urls[tinytex]="https://yihui.org/tinytex/install-bin-unix.sh"
+urls[micromamba]="https://micro.mamba.pm/api/micromamba/linux-64/latest"
+urls[omz]="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
+
+# From the official repositories.
 pkgs=(
   "alacritty"
   "atuin"
   "avahi"
   "bat"
+  "bc"
+  "bind"
   "bluez"
   "bluez-utils"
   "bottom"
@@ -49,11 +57,14 @@ pkgs=(
   "cool-retro-term"
   "cups"
   "cups-pdf"
+  "cups-pk-helper"
   "curl"
+  "dnsmasq"
   "duf"
   "dunst"
   "dust"
   "eza"
+  "fastfetch"
   "fd"
   "feh"
   "ffmpeg"
@@ -62,8 +73,11 @@ pkgs=(
   "flameshot"
   "fzf"
   "gdb"
+  "git"
   "git-delta"
   "github-cli"
+  "go"
+  "gping"
   "gzip"
   "haveged"
   "hunspell"
@@ -72,26 +86,37 @@ pkgs=(
   "i3-wm"
   "i3lock"
   "imagemagick"
-  "jq"
   "inkscape"
+  "jq"
   "just"
   "kitty"
   "lazygit"
   "libnma"
   "libpulse"
+  "libreoffice-fresh"
+  "ly"
   "man-db"
   "man-pages"
-  "neovim"
-  "fastfetch"
+  "mpv"
+  "nano"
+  "networkmanager"
   "networkmanager-openvpn"
+  "nodejs"
+  "noto-fonts"
+  "noto-fonts-cjk"
+  "noto-fonts-emoji"
+  "npm"
+  "ntfs-3g"
+  "ntfsprogs"
   "okular"
   "openssh"
   "openvpn"
-  "pamixer"
-  "pavucontrol"
-  "papirus-icon-theme"
-  "picom"
   "pacman-contrib"
+  "pamixer"
+  "papirus-icon-theme"
+  "pavucontrol"
+  "picom"
+  "pipewire-pulse"
   "playerctl"
   "polybar"
   "python-gobject"
@@ -101,179 +126,298 @@ pkgs=(
   "rsync"
   "solaar"
   "speech-dispatcher"
+  "system-config-printer"
   "tectonic"
   "tokei"
-  "ttf-font-awesome"
+  "transmission-gtk"
+  "ttf-dejavu"
   "ttf-inconsolata"
-  "ttf-jetbrains-mono"
+  "ttf-jetbrains-mono-nerd"
+  "ttf-liberation"
   "ttf-meslo-nerd"
+  "typst"
   "udiskie"
   "udisks2"
   "ueberzug"
   "unrar"
   "unzip"
+  "vim"
   "vlc"
+  "vlc-plugins-all"
   "wget"
+  "woff2-font-awesome"
+  "wpa_supplicant"
+  "xcolor"
   "xdotool"
   "xorg-server"
   "xorg-xinit"
+  "xorg-xinput"
   "xsel"
   "yazi"
   "zellij"
+  "zram-generator"
   "zsh"
 )
 
+# Hardware specific installs.
+hardware=(
+  "amd-ucode"
+  "sof-firmware"
+  "vulkan-radeon"
+  "xf86-video-amdgpu"
+  "xf86-video-ati"
+)
+
+# From the AUR.
 extras=(
   "bibata-cursor-theme-bin"
+  "brave-bin"
   "eww"
   "faba-icon-theme"
   "firefox-extension-arch-search"
   "linux-wifi-hotspot"
   "ncspot-bin"
+  "neovim-nightly-bin"
   "pandoc-bin"
   "peaclock"
   "pipes.c"
   "quarto-cli-bin"
+  "rustdesk-bin"
   "slack-desktop"
   "ttf-juliamono"
-  "typst"
+  "ttf-material-design-icons-desktop-git"
+  "ventoy-bin"
   "zoom"
   "zotero-bin"
-  "ttf-material-design-icons-desktop-git"
-  "xcolor"
 )
 
-pac_install() {
-  say "Installing $*..."
-  sudo pacman -S "$@" --noconfirm --needed
-  cls
+failed=()
+
+# Run a command; if it fails, remember it for the summary and carry on.
+try() {
+  local what="$1"
+  shift
+  "$@" && return 0
+  printf '\e[1;31m%s failed.\e[m\n' "$what" >&2
+  failed+=("$what")
+  return 1
 }
 
-aur_install() {
-  say "Installing $*..."
-  yay -S --noconfirm "$@"
-  cls
+# Download an installer and run it with the given interpreter and arguments.
+run_installer() {
+  local url="$1" shell="$2" file status
+  shift 2
+  file="$(mktemp)" || return 1
+  curl -fsSL "$url" -o "$file" && "$shell" "$file" "$@"
+  status=$?
+  rm -f "$file"
+  return "$status"
 }
 
-update_core() {
-  say "Configuring pacman and updating the entire system..."
-  sudo pacman-key --delete all
-  sudo pacman-key --populate archlinux
-  sudo pacman -Syy
-  sudo pacman -Suu
-  cls
+keep_sudo() {
+  # AUR builds can outlast sudo's timeout, so refresh it in the background.
+  sudo -v || exit 1
+  while sleep 60; do sudo -n true; done 2>/dev/null &
+  sudo_pid=$!
+  trap 'kill "$sudo_pid" 2>/dev/null' EXIT
 }
 
-install_yay() {
-  if ! type -p yay &>/dev/null; then
-    say "Installing yay: the AUR helper..."
-    pac_install git base-devel
-    git clone "${urls[yay]}"
-    cd yay-bin || exit
-    makepkg -si
-    cd ..
-    rm -rf yay-bin
-    cls
-  else
-    say "Yay is already installed. Moving on..."
-    cls
+bootstrap() {
+  say "Fetching the dotfiles..."
+  sudo pacman -Sy --needed --noconfirm archlinux-keyring &&
+    sudo pacman -Su --needed --noconfirm git chezmoi || exit 1
+  if [ ! -d "${paths[cz]}" ]; then
+    chezmoi init "$repo" || exit 1
   fi
 }
 
+install_etc() {
+  say "Copying system files to /etc..."
+  local etc="${paths[cz]}/home/etc" xorg="/etc/X11/xorg.conf.d"
+  try "/etc/pacman.conf" sudo install -Dm644 "$etc/pacman.conf" /etc/pacman.conf
+  try "$xorg/00-keyboard.conf" sudo install -Dm644 "$etc/00-keyboard.conf" "$xorg/00-keyboard.conf"
+  try "$xorg/10-monitor.conf" sudo install -Dm644 "$etc/monitor.conf" "$xorg/10-monitor.conf"
+  try "$xorg/20-thinkpad.conf" sudo install -Dm644 "$etc/20-thinkpad.conf" "$xorg/20-thinkpad.conf"
+  try "$xorg/30-touchpad.conf" sudo install -Dm644 "$etc/30-touchpad.conf" "$xorg/30-touchpad.conf"
+  try "/etc/systemd/zram-generator.conf" sudo install -Dm644 "$etc/zram-generator.conf" /etc/systemd/zram-generator.conf
+  try "/etc/modprobe.d/rtw89.conf" sudo install -Dm644 "$etc/rtw89.conf" /etc/modprobe.d/rtw89.conf
+}
+
 install_core() {
-  for pkg in "${pkgs[@]}"; do
-    pac_install "$pkg"
+  say "Installing packages from the official repositories..."
+  sudo pacman -Syu --needed --noconfirm "${pkgs[@]}" "${hardware[@]}" && return
+  # One bad package fails the whole transaction: retry one at a time to find it.
+  say "That failed. Retrying one package at a time..."
+  local pkg
+  for pkg in "${pkgs[@]}" "${hardware[@]}"; do
+    try "Package $pkg" sudo pacman -S --needed --noconfirm "$pkg"
   done
 }
 
+build_yay() (
+  dir="$(mktemp -d)" || exit 1
+  trap 'rm -rf "$dir"' EXIT
+  sudo pacman -S --needed --noconfirm base-devel &&
+    git clone --depth 1 "${urls[yay]}" "$dir/yay-bin" &&
+    cd "$dir/yay-bin" &&
+    makepkg -si --noconfirm
+)
+
 install_extras() {
-  install_yay
+  if ! type -p yay &>/dev/null; then
+    say "Installing yay: the AUR helper..."
+    try "yay (so no AUR packages were installed)" build_yay || return
+  fi
+  local extra
   for extra in "${extras[@]}"; do
-    aur_install "$extra"
+    say "Installing $extra..."
+    try "AUR package $extra" yay -S --needed --noconfirm "$extra"
   done
 }
 
 install_omz() {
-  if ! type -p omz &>/dev/null; then
-    say "Installing OMZ..."
-    sh -c "$(curl -fsSL "${urls[omz]}")" "" --keep-zshrc --unattended
-    cls
-  else
-    say "OMZ is already installed. Moving on..."
-    cls
-  fi
-}
-
-install_zsh_plugins() {
   local omz="$HOME/.oh-my-zsh" plugin
+  if [ ! -d "$omz" ]; then
+    say "Installing OMZ..."
+    try "Oh My Zsh" run_installer "${urls[omz]}" sh --keep-zshrc --unattended || return
+  fi
   for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-    if [ -d "$omz/plugins/$plugin" ] || [ -d "$omz/custom/plugins/$plugin" ]; then
-      say "$plugin is already installed. Moving on..."
-    else
+    if [ ! -d "$omz/plugins/$plugin" ] && [ ! -d "$omz/custom/plugins/$plugin" ]; then
       say "Installing $plugin..."
-      git clone --depth 1 "${urls[zsh_plugins]}/$plugin" "$omz/custom/plugins/$plugin"
+      try "$plugin" git clone --depth 1 "${urls[zsh_plugins]}/$plugin" "$omz/custom/plugins/$plugin"
     fi
   done
-  cls
 }
 
-install_nfs() {
-  tempdir="$HOME/temp"
-  fonts=("JetBrainsMono")
-  fontdir="$HOME/.local/share/fonts"
+install_micromamba() {
+  mkdir -p "$HOME/.local/bin" &&
+    curl -fsSL "${urls[micromamba]}" | tar -xj -C "$HOME/.local" bin/micromamba
+}
 
-  repo="ryanoasis/nerd-fonts"
-  apiurl="https://api.github.com/repos/$repo/releases/latest"
-  version="$(curl --silent "$apiurl" | grep -Po '"tag_name": "\K.*?(?=")')"
-  release="https://github.com/$repo/releases/download/$version"
+install_toolchains() {
+  export PATH="$HOME/bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.juliaup/bin:$PATH"
 
-  say "Installing Nerd Fonts (Version: $version)..."
-  for font in "${fonts[@]}"; do
-    exists=$(fc-list | grep -i "$font")
-    if [ -z "$exists" ]; then
-      SX=0
-      say "Nope. $font is not installed." &&
-        say "Downloading..." &&
-        mkdir -p "$tempdir" &&
-        wget --show-progress -q "$release/$font.zip" -P "$tempdir" &&
-        unzip -qq "$tempdir/$font.zip" -d "$fontdir" &&
-        SX=1
-    else
-      say "$font is already installed."
-    fi
-  done
-
-  if [ "$SX" -eq 1 ]; then
-    say "Updating cache..." &&
-      fc-cache -fv >/dev/null 2>&1 &&
-      rm -rf "$tempdir"
+  # First, because TinyTeX links into ~/bin only while ~/.local/bin doesn't exist.
+  if [ ! -d "$HOME/.TinyTeX" ]; then
+    say "Installing TinyTeX..."
+    mkdir -p "$HOME/bin"
+    try "TinyTeX" run_installer "${urls[tinytex]}" sh
   fi
-  cls
-}
 
-install_rust_tools() {
+  if ! type -p rustup &>/dev/null; then
+    say "Installing Rust..."
+    try "rustup" run_installer "${urls[rustup]}" sh -y
+  fi
   # Neovim's Rust support (rustaceanvim) needs rust-analyzer from rustup.
-  if type -p rustup &>/dev/null; then
-    say "Adding rust-analyzer to the Rust toolchain..."
-    rustup component add rust-analyzer
-    cls
+  type -p rustup &>/dev/null && try "rust-analyzer" rustup component add rust-analyzer
+
+  if ! type -p juliaup &>/dev/null; then
+    say "Installing Julia..."
+    try "juliaup" run_installer "${urls[juliaup]}" sh --yes
   fi
+  if type -p juliaup &>/dev/null && ! juliaup status | grep -qw lts; then
+    try "Julia LTS" juliaup add lts
+  fi
+  # JETLS is Neovim's Julia language server; Runic is a formatter.
+  if type -p julia &>/dev/null; then
+    [ -x "$HOME/.julia/bin/jetls" ] || try "JETLS" julia --startup-file=no -e \
+      'using Pkg; Pkg.Apps.add(; url="https://github.com/aviatesk/JETLS.jl", rev="release")'
+    [ -x "$HOME/.julia/bin/runic" ] || try "Runic" julia --startup-file=no -e \
+      'using Pkg; Pkg.Apps.add("Runic")'
+  fi
+
+  if ! type -p micromamba &>/dev/null; then
+    say "Installing micromamba..."
+    try "micromamba" install_micromamba
+  fi
+
+  if ! type -p claude &>/dev/null; then
+    say "Installing Claude Code..."
+    try "Claude Code" run_installer "${urls[claude]}" bash
+  fi
+}
+
+apply_dotfiles() {
+  # After the toolchains, so that the tracked .zshrc replaces their edits to it.
+  say "Applying the dotfiles..."
+  try "chezmoi apply" chezmoi apply
+}
+
+# Change single options, so that a newer ly keeps its own new defaults.
+configure_ly() {
+  local file="${1:-/etc/ly/config.ini}" option key status=0
+  for option in \
+    "allow_empty_password = false" \
+    "animation = doom" \
+    "asterisk =" \
+    "battery_id = BAT0" \
+    "bigclock = en" \
+    "bigclock_seconds = true" \
+    "clear_password = true" \
+    "clock = %c"; do
+    key="${option%% =*}"
+    if grep -q "^$key =" "$file"; then
+      sudo sed -i "s|^$key =.*|$option|" "$file" || status=1
+    else
+      echo "ly no longer has the option '$key'." >&2
+      status=1
+    fi
+  done
+  return "$status"
+}
+
+enable_services() {
+  say "Enabling services..."
+  local unit
+  # Not started now: switching network or login managers would end this session.
+  for unit in NetworkManager.service bluetooth.service cups.service \
+    systemd-timesyncd.service fstrim.timer rustdesk.service; do
+    try "Enabling $unit" sudo systemctl enable "$unit"
+  done
+  try "Configuring ly" configure_ly
+  # Give up the normal login prompt only once ly is there to replace it.
+  try "Enabling ly" sudo systemctl enable ly@tty1.service &&
+    try "Disabling getty@tty1" sudo systemctl disable getty@tty1.service
+  try "Making zsh the login shell" sudo chsh -s /bin/zsh "$(id -un)"
+}
+
+summary() {
+  echo
+  if [ "${#failed[@]}" -gt 0 ]; then
+    say "Finished, but these steps failed:"
+    printf '  - %s\n' "${failed[@]}"
+    echo "The script can be run again; it skips what is already installed."
+  else
+    say "Finished without errors."
+  fi
+  echo
+  say "Not restored; copy these from a backup:"
+  echo "  - ~/walls, and fonts you installed by hand in ~/.local/share/fonts"
+  echo "  - SSH and GPG keys, app logins, browser and Zotero data"
+  echo "  - micromamba environments"
+  echo "  - /etc/create_ap.conf (hotspot name and password)"
+  echo
+  say "Reboot to start using the system."
 }
 
 setup() {
+  if [ "$EUID" -eq 0 ]; then
+    echo "Run this as your normal user, not as root; it calls sudo itself." >&2
+    exit 1
+  fi
+
   hi
-
-  sudo cp "${paths[cz]}/home/etc/pacman.conf" "/etc/pacman.conf"
-  sudo cp "${paths[cz]}/home/etc/monitor.conf" "/etc/X11/xorg.conf.d/10-monitor.conf"
-
-  update_core
+  keep_sudo
+  bootstrap
+  install_etc
   install_core
   install_extras
-  install_nfs
   install_omz
-  install_zsh_plugins
-  install_rust_tools
-  hi
+  install_toolchains
+  apply_dotfiles
+  enable_services
+  summary
+  [ "${#failed[@]}" -eq 0 ]
 }
 
 if [[ $STATUS == "enabled" ]]; then
