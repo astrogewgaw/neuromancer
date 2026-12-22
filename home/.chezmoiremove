@@ -1,2 +1,11 @@
 # Files that were renamed or dropped from the repo; chezmoi deletes them on apply.
 .config/rice/modules/00-i3.sh
+.local/share/ascii/blocks1
+.local/share/ascii/colorbars
+.local/share/ascii/crunchbang
+.local/share/ascii/kaisen
+.local/share/ascii/pacman
+.local/share/ascii/pacman-ghosts-l
+.local/share/ascii/rupees
+.local/share/ascii/skullys
+.local/share/ascii/zwaves

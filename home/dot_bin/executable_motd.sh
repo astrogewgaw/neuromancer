@@ -1,7 +1,9 @@
 #!/bin/sh
 
+# The art should be roughly square (about twice as many columns as rows) and at
+# most 45 columns wide, to sit well next to the information.
 DIR_MOTDS="$HOME/.local/share/ascii"
-INFO_WIDTH=60 # columns to keep free for the information next to the art
+INFO_WIDTH=54 # columns to keep free for the information next to the art
 
 motds=$(ls "$DIR_MOTDS" 2>/dev/null)
 length_motds=$(printf '%s\n' "$motds" | grep -c .)

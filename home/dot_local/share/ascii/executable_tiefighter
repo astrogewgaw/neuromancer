@@ -1,0 +1,20 @@
+#!/bin/sh
+# One ship of the tiefighter1 color script by pfh, at twice the size.
+# Copyright (c) 2020 Derek Taylor, MIT License: https://gitlab.com/dwt1/shell-color-scripts
+
+cat <<'EOF'
+
+        [0;36m██          ██[0m
+      [0;36m████          ████[0m
+    [0;36m████              ████[0m
+  [0;36m████      ██████      ████[0m
+  [0;36m████    ██████████    ████[0m
+  [0;36m████████████  ████████████[0m
+  [0;36m██████████████████████████[0m
+  [0;36m████    ██████████    ████[0m
+  [0;36m████      ██████      ████[0m
+    [0;36m████              ████[0m
+      [0;36m████          ████[0m
+        [0;36m██          ██[0m
+
+EOF

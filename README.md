@@ -235,7 +235,7 @@ chezmoi encodes file attributes in names: `dot_zshrc` becomes `~/.zshrc`, and `e
 
 ## Licence
 
-My own files are under the [MIT licence](LICENSE). The files ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles) are under [GPL-3.0](home/dot_config/rice/LICENSE.GPL-3.0), not MIT, and [`networkmanager_dmenu`](https://github.com/firecat53/networkmanager-dmenu) by firecat53 is MIT. [`NOTICE`](home/dot_config/rice/NOTICE) lists what came from where.
+My own files are under the [MIT licence](LICENSE). The files ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles) are under [GPL-3.0](home/dot_config/rice/LICENSE.GPL-3.0), not MIT, and [`networkmanager_dmenu`](https://github.com/firecat53/networkmanager-dmenu) by firecat53 is MIT. [`NOTICE`](home/dot_config/rice/NOTICE) lists what came from where. The `monster` and `tiefighter` terminal art comes from [shell-color-scripts](https://gitlab.com/dwt1/shell-color-scripts) (MIT).
 
 [^1]: Gibson, William. Neuromancer. ACE, July 1984. p. 243-244.
 [^2]: Art (on the right) by [*Jason Gonzalez*](https://www.instagram.com/deathburger).
