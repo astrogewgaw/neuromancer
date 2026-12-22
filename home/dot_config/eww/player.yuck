@@ -13,24 +13,24 @@
 (defpoll loop             :interval "1s" "MediaControl --loop")
 
 ;; Widgets ;;
-(defwidget shuffle [color action status]
+(defwidget shuffle [state action status]
 	(eventbox
 		:cursor "pointer"
 		(button
 			:onclick action
-			:style "color: ${color}"
+			:class state
 			:tooltip status
 			"󰒟"
 		)
 	)
 )
 
-(defwidget loop [icon color status action]
+(defwidget loop [icon state status action]
 	(eventbox
 		:cursor "pointer"
 		(button
 			:onclick action
-			:style "color: ${color}"
+			:class state
 			:tooltip status
 			icon
 		)
@@ -56,7 +56,7 @@
 						:spacing 10
 						(shuffle
 							:action "playerctl -p ${music-player} shuffle toggle"
-							:color {shuffle == "On" ? "#81ae5f" : "#b8bfe5"}
+							:state {shuffle == "On" ? "toggle-on" : "toggle-off"}
 							:status shuffle
 						)
 						(loop
@@ -64,7 +64,7 @@
 							loop == "Playlist" ? "playerctl -p ${music-player} loop track" : "playerctl -p ${music-player} loop none"}
 							:icon  {loop == "Track" ? "󰑘" :
 							loop == "Playlist" || loop == "On" ? "󰑖" : "󰑗"}
-							:color {loop == "Playlist" || loop == "Track" || loop == "On" ? "#81ae5f" : "#b8bfe5"}
+							:state {loop == "Playlist" || loop == "Track" || loop == "On" ? "toggle-on" : "toggle-off"}
 							:status loop
 						)
 					)

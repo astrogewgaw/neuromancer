@@ -1,4 +1,7 @@
 // Music player widget ported from gh0stzk/dotfiles (GPL-3.0).
+// The art panel's overlay is made from the rice background (gh0stzk's was always
+// dark), so its text in the rice foreground reads on light and dark rices alike.
+$on-art: $fg;
 .player {
   font-family: "JetBrains Mono Medium", "Material Design Icons Desktop";
   background-color: $bg;
@@ -17,26 +20,29 @@
     .player-info {
       border-radius: 1rem;
       background: linear-gradient(to right,
-          rgb(#191919, 1),
-          rgba(#262626, 0.5));
+          rgba($bg, 0.95),
+          rgba($bg, 0.55));
       padding: 0.65rem;
+
+      .toggle-on { color: $green; }
+      .toggle-off { color: rgba($fg, 0.55); }
 
       .player-shuffle,
       .player-loop {
         font-size: 1rem;
-        text-shadow: 0 0 0.2rem black;
+        text-shadow: 0 0 0.2rem rgba($bg, 0.8);
       }
 
       .spotify-icon {
         font-size: 1.25rem;
         color: $green;
-        text-shadow: 0 0 0.2rem black;
+        text-shadow: 0 0 0.2rem rgba($bg, 0.8);
       }
 
       .mpd-icon {
         font-size: 1.25rem;
-        color: $magenta;
-        text-shadow: 0 0 0.2rem black;
+        color: $on-art;
+        text-shadow: 0 0 0.3rem rgba($bg, 0.8);
       }
 
       .player-title {
@@ -44,24 +50,24 @@
         font-family: "JetBrainsMono Nerd Font";
         font-size: 1.1rem;
         font-weight: bold;
-        color: $fg;
-        text-shadow: 0 0 0.5rem rgba($color: $bg-alt, $alpha: 0.5);
+        color: $on-art;
+        text-shadow: 0 0 0.4rem rgba($bg, 0.8);
       }
 
       .player-artist {
         font-family: JetBrainsMono NF;
         font-weight: bolder;
         font-size: 0.8rem;
-        color: $fg;
-        text-shadow: 0 0 0.5rem rgba($color: $bg-alt, $alpha: 0.5);
+        color: $on-art;
+        text-shadow: 0 0 0.4rem rgba($bg, 0.8);
       }
 
       .player-time {
         font-style: italic;
         font-family: "JetBrainsMono Nerd Font";
         font-size: 0.8rem;
-        color: $fg;
-        text-shadow: 0 0 0.5rem rgba($color: $bg-alt, $alpha: 0.5);
+        color: $on-art;
+        text-shadow: 0 0 0.4rem rgba($bg, 0.8);
       }
 
       .player-bar scale trough highlight {
@@ -74,7 +80,7 @@
 
       .player-bar scale trough {
         all: unset;
-        background-color: rgba($fg, 0.3);
+        background-color: rgba($on-art, 0.3);
         box-shadow: 0px 0px 2px 1px rgba(black, 0.5);
         border-radius: 1rem;
         min-height: 0.35rem;
@@ -84,7 +90,7 @@
       .player-position {
         font-size: 0.9rem;
         font-weight: 500;
-        color: $fg;
+        color: $on-art;
       }
     }
   }

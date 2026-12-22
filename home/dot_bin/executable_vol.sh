@@ -1,48 +1,37 @@
 #!/usr/bin/env bash
+# vol.sh: change the volume and show it (after gh0stzk's Volume, GPL-3.0).
+#   vol.sh +5% | -5%   raise / lower (up to 150%, unmutes)
+#   vol.sh 40%         set (dashboard slider)
+#   vol.sh toggle      mute / unmute
+ICONS="$HOME/.config/rice/assets"
+LIMIT=150
 
-TAG="vol.sh"
-APP="vol.sh"
+notify() { dunstify -u low -a vol.sh -h string:x-dunst-stack-tag:volume "$@"; }
+volume() { pamixer --get-volume; }
 
-info() { pactl list sinks; }
-lstrip() { printf '%s\n' "${1##"$2"}"; }
-toggle() { pactl set-sink-mute @DEFAULT_SINK@ toggle >/dev/null; }
-status() { lstrip "$(pactl get-sink-mute @DEFAULT_SINK@ | head -n 1)" 'Mute: '; }
-vol() { pactl get-sink-volume @DEFAULT_SINK@ | head -n 1 | sed -e 's,.* \([0-9][0-9]*\)%.*,\1,'; }
-
-muted() {
-	dunstify \
-		-u low \
-		-i "$1" \
-		-a "$APP" \
-		-h string:x-dunst-stack-tag:$TAG "Volume muted"
-}
-
-volbar() {
-	dunstify \
-		-u low \
-		-i "$1" \
-		-a "$APP" \
-		-h string:x-dunst-stack-tag:$TAG \
-		-h int:value:"$(vol)" "Volume: $(vol)%"
-}
-
-if [[ "$1" == "toggle" ]]; then toggle; else
-	pactl set-sink-mute @DEFAULT_SINK@ false
-	if [[ "$(vol)" -gt 100 ]]; then
-		pactl set-sink-volume @DEFAULT_SINK@ "100%" >/dev/null
+show() {
+	local v
+	v=$(volume)
+	if [ "$(pamixer --get-mute)" = "true" ] || [ "$v" -eq 0 ]; then
+		notify -i "$ICONS/mute.png" -h int:value:0 "${1:-Volume: muted}"
 	else
-		pactl set-sink-volume @DEFAULT_SINK@ "$1" >/dev/null
+		# dunst's bar ends at 100; the text shows the real (boosted) value.
+		notify -i "$ICONS/vol.png" -h int:value:"$((v > 100 ? 100 : v))" "${1:-Volume: ${v}%}"
 	fi
-fi
+}
 
-if [[ $(vol) == 0 || "$(status)" == "yes" ]]; then
-	muted "notification-audio-volume-muted"
-else
-	if [[ $(vol) -gt 0 && $(vol) -le 33 ]]; then
-		volbar "notification-audio-volume-low"
-	elif [[ $(vol) -gt 33 && $(vol) -le 66 ]]; then
-		volbar "notification-audio-volume-medium"
-	elif [[ $(vol) -gt 66 && $(vol) -le 100 ]]; then
-		volbar "notification-audio-volume-high"
-	fi
-fi
+case "${1:-}" in
+toggle)
+	pamixer --toggle-mute
+	if [ "$(pamixer --get-mute)" = "true" ]; then show "Muted"; else show "Unmuted"; fi
+	;;
++*%) pamixer --unmute --allow-boost --set-limit "$LIMIT" -i "${1//[^0-9]/}"; show ;;
+-*%) pamixer --allow-boost --set-limit "$LIMIT" -d "${1//[^0-9]/}"; show ;;
+*%)
+	v=${1%\%}
+	[ "$v" -gt "$LIMIT" ] && v=$LIMIT
+	pamixer --unmute --allow-boost --set-volume "$v"
+	show
+	;;
+*) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac
