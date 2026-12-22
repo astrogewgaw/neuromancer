@@ -36,7 +36,7 @@ done | xargs -0 -n 2 -P "$(nproc)" sh -c 'magick "$1" -strip -thumbnail 300x300^
 
 sel=$(for w in "${walls[@]}"; do
 	printf '%s\0icon\x1f%s\n' "${w#"$HOME"/walls/}" "$(thumb_of "$w")"
-done | rofi -dmenu -p "Wallpaper" -theme "$HOME/.config/rofi/WallSelect.rasi")
+done | rofi -dmenu -p "Wallpaper" -theme "$HOME/.config/rofi/WallSelect.rasi" -theme-str "${ROFI_PLACE:-}")
 [ -n "$sel" ] || exit 0
 
 wall="$HOME/walls/$sel"

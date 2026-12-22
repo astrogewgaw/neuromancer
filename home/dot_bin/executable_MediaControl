@@ -24,7 +24,9 @@ case "$1" in
 --position) playerctl position --format '{{duration(position)}}' 2>/dev/null || echo 0:00 ;;
 --positions) p=$(playerctl position 2>/dev/null); echo "${p%.*}" ;;
 --length) playerctl metadata --format '{{duration(mpris:length)}}' 2>/dev/null || echo 0:00 ;;
---length-sec) l=$(playerctl metadata mpris:length 2>/dev/null); echo $(( ${l:-0} / 1000000 )) ;;
+--length-sec | --lengths) l=$(playerctl metadata mpris:length 2>/dev/null); echo $(( ${l:-0} / 1000000 )) ;;
+--shuffle) s=$(playerctl shuffle 2>/dev/null); echo "${s:-Off}" ;;
+--loop) l=$(playerctl loop 2>/dev/null); echo "${l:-None}" ;;
 --seek) playerctl position "$2" ;;
 *) echo "usage: MediaControl --title|--artist|--status|--cover|--toggle|--next|--previous" >&2; exit 1 ;;
 esac

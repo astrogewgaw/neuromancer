@@ -1,0 +1,40 @@
+#!/bin/sh
+# From gh0stzk/dotfiles (GPL-3.0); i3 + neuromancer paths. Placement: OpenApps (ROFI_PLACE).
+# =============================================================
+# Author: gh0stzk
+# Repo: https://github.com/gh0stzk/dotfiles
+# Date: 2024-02-22
+#
+# Script Name: PowerMenu
+# Description: Minimalist system power control menu for bspwm
+#
+# Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+# Licensed under GPL-3.0 license
+# =============================================================
+
+_options="󰍁|Lock
+|Suspend
+󰗽|Logout
+󰜉|Reboot
+󰐥|Poweroff"
+
+rofi_cmd() {
+	rofi -dmenu \
+		-p "Goodbye ${USER}" \
+		-mesg "Uptime: $(uptime -p | sed -e 's/up //g')" \
+		-theme "$HOME"/.config/rofi/PowerMenu.rasi -theme-str "${ROFI_PLACE:-}"
+}
+
+selected=$(printf '%s\n' "$_options" | cut -d'|' -f1 | rofi_cmd)
+
+if [ -n "$selected" ]; then
+    chosen=$(printf '%s\n' "$_options" | awk -F'|' -v sel="$selected" '$1 == sel {print $2}')
+
+    case $chosen in
+        "Lock") "$HOME"/.bin/ScreenLocker ;;
+        "Suspend") systemctl suspend ;;
+        "Logout") i3-msg exit ;;
+        "Reboot") systemctl reboot ;;
+        "Poweroff") systemctl poweroff ;;
+    esac
+fi

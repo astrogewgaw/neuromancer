@@ -173,8 +173,8 @@
 		 ))
 
 		 (eventbox :cursor "pointer"
-		 (button :onclick "${EWW_CMD} open --toggle audio_ctl"
-				 :onrightclick "scripts/volume.sh --toggle-muted"
+		 (button :onclick "scripts/Popup audio_ctl 214 71"
+				 :onrightclick "scripts/Volume --toggle-muted"
 				 (box :orientation "h"
 					  :spacing 3
 					  :valign "center"
@@ -328,10 +328,9 @@
 	:wm-ignore true
   (allbars :monitor monitor))
 
+;; Unmanaged; scripts/Popup opens it next to the clicked volume button.
 (defwindow audio_ctl
-	:geometry (geometry :x "-13%"
-						:y "8%"
-                        :anchor "top right")
+	:geometry (geometry :anchor "top left")
 	:stacking "fg"
-    :wm-ignore false
+	:wm-ignore true
 (audio))

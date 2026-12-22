@@ -90,7 +90,7 @@ case "${1:---restore}" in
 	idx=$(rices | grep -nx "$cur" | cut -d: -f1)
 	sel=$(rices | while read -r r; do
 		printf '%s\0icon\x1f%s\n' "$r" "$RICE_DIR/rices/$r/preview.webp"
-	done | rofi -dmenu -p "Rice" -theme "$HOME/.config/rofi/RiceSelector.rasi" \
+	done | rofi -dmenu -p "Rice" -theme "$HOME/.config/rofi/RiceSelector.rasi" -theme-str "${ROFI_PLACE:-}" \
 		-scroll-method 1 -selected-row "$((${idx:-1} - 1))")
 	[ -n "$sel" ] && [ "$sel" != "$cur" ] && exec "$0" "$sel"
 	;;

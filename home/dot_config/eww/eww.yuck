@@ -1,4 +1,8 @@
-;; Dashboard (Win+c / bar power & user buttons). Colours: colors.scss from rice.sh.
+;; Dashboard (Win+c / bar user card) and music player (bar player button).
+;; Colours: colors.scss from rice.sh. Both windows are opened at the position
+;; dashboard.sh / OpenApps compute with popup.sh, next to the clicked element.
+
+(include "player.yuck")
 
 (defpoll vol :interval "2s" "pactl get-sink-volume @DEFAULT_SINK@ | grep -o '[0-9]*%' | head -n1 | tr -d %")
 (defpoll bright :interval "5s" "brightnessctl -m | cut -d, -f4 | tr -d %")
@@ -72,10 +76,8 @@
     (cal)
     (actions)))
 
-(defwindow dashboard [monitor]
-  :monitor monitor
-  :geometry (geometry :x "20px" :y "60px" :width "420px" :anchor "top right")
+(defwindow dashboard
+  :geometry (geometry :width "420px" :anchor "top left")
   :stacking "fg"
-  :windowtype "dialog"
   :wm-ignore true
   (dashboard))

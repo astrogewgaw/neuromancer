@@ -1,26 +1,97 @@
 #!/usr/bin/env bash
 # OpenApps: the click actions used by the ported gh0stzk bars, mapped to the
-# tools of this setup (no bspwm, no MPD).
+# tools of this setup (no bspwm, no MPD). Every popup opens right next to the
+# bar element that was clicked (see popup.sh), and a second click closes it.
 export PATH="$HOME/.bin:$PATH"
 TERMINAL=${TERMINAL:-kitty}
+EWW="$HOME/.config/eww"
+
+# float_win CLASS W H CMD...: run CMD (its WM_CLASS is CLASS) as a W x H popup at
+# the click. i3 floats these classes (see the i3 config); it is moved here once
+# mapped. float_term does the same for a kitty terminal of class CLASS.
+float_win() {
+	local cls=$1 w=$2 h=$3 id out x y ox oy
+	shift 3
+	if xdotool search --class "^$cls\$" >/dev/null 2>&1; then
+		i3-msg -q "[class=\"^$cls\$\"] kill"
+		return
+	fi
+	read -r out x y _ ox oy _ < <(popup.sh "$w" "$h")
+	"$@" >/dev/null 2>&1 &
+	# Wait until i3 manages the window (X can map it a moment earlier), then place it.
+	for _ in $(seq 100); do
+		id=$(i3-msg -t get_tree | jq -r --arg c "$cls" \
+			'first(.. | objects | select(.window_properties?.class? == $c) | .window) // empty')
+		[ -n "$id" ] && break
+		sleep 0.05
+	done
+	[ -n "$id" ] && i3-msg -q "[id=$id] floating enable, resize set $w px $h px, move position $((ox + x)) px $((oy + y)) px, focus"
+}
+float_term() { # CLASS W H CMD...
+	local cls=$1 w=$2 h=$3
+	shift 3
+	# Start at the final size: TUIs like nmtui do not always redraw on resize.
+	float_win "$cls" "$w" "$h" kitty --class "$cls" -o remember_window_size=no \
+		-o initial_window_width="$w" -o initial_window_height="$h" "$@"
+}
+
+# rofi_place W H: theme-str that puts a W x H rofi window at the click.
+# Below a bottom bar the menu is anchored by its bottom edge, as rofi's real
+# height depends on the rice's font.
+rofi_at() { # X Y W H SIDE OH
+	if [ "$5" = bottom ]; then
+		printf 'window { location: southwest; anchor: southwest; x-offset: %dpx; y-offset: -%dpx; width: %dpx; }' "$1" "$(($6 - $2 - $4))" "$3"
+	else
+		printf 'window { location: northwest; anchor: northwest; x-offset: %dpx; y-offset: %dpx; width: %dpx; }' "$1" "$2" "$3"
+	fi
+}
+rofi_place() {
+	local x y side oh
+	read -r _ x y side _ _ _ oh < <(popup.sh "$1" "$2")
+	rofi_at "$x" "$y" "$1" "$2" "$side" "$oh"
+}
+# rofi_wide H: full usable width (between the bars), H px tall, at the click edge.
+rofi_wide() {
+	local ax aw y side oh
+	read -r _ ax _ aw _ < <(popup.sh --area)
+	read -r _ _ y side _ _ _ oh < <(popup.sh "$aw" "$1")
+	rofi_at "$ax" "$y" "$aw" "$1" "$side" "$oh"
+}
+
+# eww_popup WINDOW W H: open/close an eww window of the dashboard config at the click.
+eww_popup() {
+	local win=$1 out x y
+	eww -c "$EWW" ping >/dev/null 2>&1 || { eww -c "$EWW" daemon >/dev/null 2>&1; sleep 0.5; }
+	if eww -c "$EWW" active-windows | grep -q ": $win\$"; then
+		eww -c "$EWW" close "$win"
+		return
+	fi
+	read -r out x y _ < <(popup.sh "$2" "$3")
+	eww -c "$EWW" open "$win" --screen "$out" --pos "${x}x${y}" --anchor "top left"
+}
 
 case "$1" in
---menu) rofi -show drun ;;
---rice) rice.sh --menu ;;
---terminal | --floating) $TERMINAL ;;
---checkupdates) $TERMINAL --title=Updates -e Updates --print-updates ;;
---netmanager) NetManagerDM ;;
---bluetooth) $TERMINAL --title=Bluetooth -e bluetoothctl ;;
---powermenu | --usercard | --KeyHelp) dashboard.sh ;;
---music | --player) $TERMINAL --title=MusicPlayer -e ncspot ;;
---fetch) $TERMINAL --hold -e fastfetch ;;
---yazi) $TERMINAL -e yazi ;;
---nvim) $TERMINAL -e nvim ;;
---filemanager) $TERMINAL -e yazi ;;
+--menu) pkill -x rofi || rofi -show drun -theme-str "$(rofi_place 550 382)" ;;
+--rice) pkill -x rofi || ROFI_PLACE=$(rofi_wide 473) rice.sh --menu ;;
+--powermenu) pkill -x rofi || ROFI_PLACE=$(rofi_place 960 254) PowerMenu ;;
+--bluetooth) pkill -x rofi || ROFI_PLACE=$(rofi_place 640 356) rofi-bluetooth ;;
+--usercard | --KeyHelp) eww_popup dashboard 420 826 ;;
+--player) eww_popup music 399 194 ;;
+--music) float_term Popup-Music 656 343 ncspot ;;
+--checkupdates) float_term Popup-Updates 390 405 Updates --print-updates ;;
+--netmanager) float_term Popup-Network 720 480 nmtui ;;
+--fetch) float_term Popup-Fetch 369 601 --hold fastfetch ;;
+--terminal) $TERMINAL ;;
+--floating) float_term Popup-Term 696 399 ;;
+--yazi | --filemanager) float_term Popup-Files 900 520 yazi ;;
+--nvim | --editor) $TERMINAL -e "${EDITOR:-nvim}" ;;
 --browser) ${BROWSER:-firefox} ;;
---editor) $TERMINAL -e "${EDITOR:-nvim}" ;;
 --soundcontrol)
-	if command -v pavucontrol >/dev/null; then pavucontrol; else vol.sh toggle; fi
+	if command -v pavucontrol >/dev/null; then
+		float_win pavucontrol 720 480 pavucontrol
+	else
+		vol.sh toggle
+	fi
 	;;
 --screenshot) flameshot gui ;;
 --keyboard | --telegram | --whats | --pass | --android | --clipboard | --scratch) : ;;

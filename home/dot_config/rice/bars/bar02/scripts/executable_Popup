@@ -1,0 +1,12 @@
+#!/bin/sh
+# Popup WINDOW W H: toggle an eww window of this bar right next to the clicked
+# element (neuromancer addition; placement from ~/.bin/popup.sh).
+cfg="$HOME/.config/rice/bars/bar02"
+if eww -c "$cfg" active-windows | grep -q ": $1\$"; then
+	eww -c "$cfg" close "$1"
+	exit
+fi
+# shellcheck disable=SC2046 # split popup.sh output into fields on purpose
+set -- "$1" $("$HOME"/.bin/popup.sh "$2" "$3")
+# $2 = output, $3 = x, $4 = y
+eww -c "$cfg" open "$1" --screen "$2" --pos "${3}x${4}" --anchor "top left"

@@ -1,0 +1,4 @@
+#!/bin/sh
+# gh0stzk name kept for the ported bars: lock the screen with the rice's background.
+bg=$(sed -n 's/^bg="\(#[0-9a-fA-F]\{6\}\)".*/\1/p' "$HOME/.config/rice/rices/$("$HOME"/.bin/rice.sh --current)/theme.sh")
+exec i3lock -c "${bg#\#}"

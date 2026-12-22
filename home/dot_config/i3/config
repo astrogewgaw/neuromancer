@@ -110,6 +110,11 @@ mode "resize" {
 
 bindsym $WIN+r mode "resize"
 
+# Popups opened from the bar (~/.bin/OpenApps): floating, then placed next to
+# the clicked element.
+for_window [class="^Popup-"] floating enable
+for_window [class="^pavucontrol$"] floating enable
+
 bindsym $WIN+c       exec --no-startup-id $HOME/.bin/dashboard.sh
 bindsym $WIN+b       exec --no-startup-id $HOME/.bin/bar.sh --toggle
 bindsym $WIN+Shift+t exec --no-startup-id $HOME/.bin/rice.sh --menu
