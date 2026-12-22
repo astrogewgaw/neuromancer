@@ -1,6 +1,7 @@
 #!/bin/sh
 
 DIR_MOTDS="$HOME/.local/share/ascii"
+INFO_WIDTH=60 # columns to keep free for the information next to the art
 
 motds=$(ls "$DIR_MOTDS" 2>/dev/null)
 length_motds=$(printf '%s\n' "$motds" | grep -c .)
@@ -26,12 +27,32 @@ _list() {
   done
 }
 
+# Show a motd as the logo of fastfetch, or on its own if fastfetch is missing.
+_show() {
+  command -v fastfetch >/dev/null 2>&1 || exec "$1"
+  # Drop blank lines around the art, so that it lines up with the information.
+  art=$("$1" | sed '/[^[:space:]]/,$!d')
+  esc=$(printf '\033')
+  width=$(printf '%s\n' "$art" | sed "s/$esc\\[[0-9;]*m//g" | wc -L)
+  columns=$(stty size 2>/dev/null </dev/tty | cut -d' ' -f2)
+  [ "${columns:-0}" -gt 0 ] || columns=80
+  if [ $((width + INFO_WIDTH)) -le "$columns" ]; then
+    position=left
+  else
+    position=top
+  fi
+  printf '%s\n' "$art" | fastfetch --logo-type file-raw --logo - --logo-position "$position"
+}
+
 _random() {
-  # Runs in every new shell: stay quiet when no motds are installed.
-  [ "$length_motds" -gt 0 ] || exit 0
+  # No motds installed: show the system information with the usual OS logo.
+  if [ "$length_motds" -eq 0 ]; then
+    command -v fastfetch >/dev/null 2>&1 && fastfetch
+    exit 0
+  fi
   random_index=$(od -An -N2 -tu2 /dev/urandom | awk -v max="$length_motds" '{print ($1 % max) + 1}')
   chosen_script=$(printf '%s\n' "$motds" | sed -n "${random_index}p")
-  exec "$DIR_MOTDS/$chosen_script"
+  _show "$DIR_MOTDS/$chosen_script"
 }
 
 _run_motd() {
@@ -49,7 +70,7 @@ _run_motd() {
     fi
     script_name="$input"
   fi
-  exec "$DIR_MOTDS/$script_name"
+  _show "$DIR_MOTDS/$script_name"
 }
 
 case "$#" in
