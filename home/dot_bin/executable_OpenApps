@@ -124,7 +124,7 @@ case "$1" in
 --fetch) float_term Popup-Fetch 369 601 --hold fastfetch ;;
 --terminal) $TERMINAL ;;
 --floating) float_term Popup-Term 696 399 ;;
---yazi | --filemanager) float_term Popup-Files 900 520 yazi ;;
+--yazi | --filemanager) $TERMINAL -e yazi ;;
 --nvim | --editor) $TERMINAL -e "${EDITOR:-nvim}" ;;
 --browser) ${BROWSER:-firefox} ;;
 --soundcontrol)
