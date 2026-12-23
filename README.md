@@ -201,7 +201,7 @@ The setup is LazyVim with extras for the languages I use, and its colour scheme 
 
 | Language | Setup |
 | --- | --- |
-| Python | basedpyright for types, ruff for linting and formatting |
+| Python | pyright for types, ruff for linting and formatting |
 | Julia | [JETLS](https://github.com/aviatesk/JETLS.jl), expected at `~/.julia/bin/jetls` |
 | Rust | LazyVim's Rust extra, with rust-analyzer from rustup |
 | Go | LazyVim's Go extra |
