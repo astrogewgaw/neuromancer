@@ -20,13 +20,16 @@ function M.symbols()
   return symbols
 end
 
--- The "\name" right before the cursor and its symbol, if it is a known one.
-function M.match()
+-- The "\name" at the end of `before` (default: the text before the cursor) and
+-- its symbol, if it is a known one.
+function M.match(before)
   if not M.filetypes[vim.bo.filetype] then
     return nil
   end
-  local _, col = unpack(vim.api.nvim_win_get_cursor(0))
-  local before = vim.api.nvim_get_current_line():sub(1, col)
+  if not before then
+    local _, col = unpack(vim.api.nvim_win_get_cursor(0))
+    before = vim.api.nvim_get_current_line():sub(1, col)
+  end
   local name = before:match("(\\[^%s\\]+)$")
   local symbol = name and M.symbols()[name]
   if symbol then
@@ -48,6 +51,35 @@ function M.expand()
     vim.api.nvim_win_set_cursor(win, { row, col - #name + #symbol })
   end)
   return true
+end
+
+-- The same on the command line, only for rename prompts (:IncRename) and
+-- searches, so <Tab> still completes ordinary commands and paths.
+function M.expand_cmdline()
+  local kind, line, pos = vim.fn.getcmdtype(), vim.fn.getcmdline(), vim.fn.getcmdpos()
+  if not (kind == "/" or kind == "?" or (kind == ":" and line:match("^%s*IncRename%s"))) then
+    return false
+  end
+  local before = line:sub(1, pos - 1)
+  local name, symbol = M.match(before)
+  if not name then
+    return false
+  end
+  local head = before:sub(1, -#name - 1) .. symbol
+  vim.schedule(function()
+    vim.fn.setcmdline(head .. line:sub(pos), #head + 1)
+  end)
+  return true
+end
+
+-- The whole identifier under the cursor. <cword> cuts names at subscript
+-- digits (c₁ -> c), because Vim gives those their own character class.
+function M.identifier()
+  local ok, node = pcall(vim.treesitter.get_node)
+  if ok and node and node:type() == "identifier" then
+    return vim.treesitter.get_node_text(node, 0)
+  end
+  return vim.fn.expand("<cword>")
 end
 
 return M

@@ -23,12 +23,40 @@ return {
         LazyVim.cmp.map({ "snippet_forward", "ai_nes", "ai_accept" }),
         "fallback",
       }
+      -- Same in the rename prompt and in searches, then blink's cmdline <Tab>.
+      opts.cmdline = opts.cmdline or {}
+      opts.cmdline.keymap = opts.cmdline.keymap or {}
+      opts.cmdline.keymap["<Tab>"] = {
+        function()
+          return require("config.latex").expand_cmdline()
+        end,
+        "show_and_insert_or_accept_single",
+        "select_next",
+      }
     end,
   },
 
-  -- JETLS code lens (reference counts, TestRunner) in Julia buffers.
+  -- JETLS code lens (reference counts, TestRunner) in Julia buffers, and a
+  -- rename prompt prefilled with the whole Unicode name.
   {
     "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        jetls = {
+          keys = {
+            {
+              "<leader>cr",
+              function()
+                return ":IncRename " .. require("config.latex").identifier()
+              end,
+              expr = true,
+              desc = "Rename (inc-rename.nvim, Unicode)",
+              has = "rename",
+            },
+          },
+        },
+      },
+    },
     init = function()
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("julia_codelens", { clear = true }),
