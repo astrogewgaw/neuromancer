@@ -99,6 +99,13 @@
   margin: 0.4rem 0 0.2rem 0.2rem;
 }
 
+.battery-text {
+  font-family: "JetBrainsMono NF";
+  font-size: 11px;
+  font-weight: Bold;
+  color: $fg;
+}
+
 scale trough {
   all: unset;
   background-color: $bg;

@@ -59,11 +59,15 @@
 ;; Battery Widget
 (defwidget battery []
   (box :orientation "v"
+       :space-evenly "false"
        :visible {battery_status ?: "false"}
     (eventbox :cursor "pointer"
       (button :class "trayicon"
               :style "background-image: url('${battery_icon}');"
-              :tooltip "Battery: ${battery_percentage}%"))))
+              :tooltip "Battery: ${battery_percentage}%"))
+    (label :class "battery-text"
+           :halign "center"
+           :text "${battery_percentage}")))
 
 ;; control center ;;
 (defwidget notifycenter []

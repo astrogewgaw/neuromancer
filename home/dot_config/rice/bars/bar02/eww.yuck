@@ -35,6 +35,11 @@
 (defpoll WIFIICON :interval "15s" "scripts/Network --icon")
 (defpoll NETSTAT  :interval "15s" "scripts/Network --stat")
 
+;; Battery
+(defpoll battery_status :interval "10s" "scripts/battery battery_status")
+(defpoll battery_icon :run-while battery_status :interval "15s" "scripts/battery icon")
+(defpoll battery_percentage :run-while battery_status :interval "15s" "scripts/battery percent")
+
 ;; User
 (defvar IMAGE "../../config/assets/profile.png")
 (defpoll USER :interval "12h" "whoami")
@@ -206,6 +211,21 @@
 					  )
 				 )
 		 ))
+
+		 (box :orientation "h"
+			  :visible {battery_status ?: "false"}
+			  :spacing 3
+			  :valign "center"
+			  :halign "center"
+			  :space-evenly "false"
+			  (box :style "background-image: url('${battery_icon}');"
+				   :class "icons")
+			  (label :class "infotext"
+					 :halign "start"
+					 :valign "center"
+					 :text "${battery_percentage}%"
+			  )
+		 )
 
 		 (eventbox :cursor "pointer"
 		 (button :onclick "OpenApps --usercard"
