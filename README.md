@@ -154,6 +154,8 @@ To add a rice, copy a directory in [`rice/rices`](home/dot_config/rice/rices), e
 
 These are the main ones; [`i3/config`](home/dot_config/i3/config) has them all. Focus moves with the arrow keys, not `hjkl`: `Win+h` splits and `Win+l` locks the screen.
 
+The screen turns off after 10 minutes without input, except while a fullscreen window is visible ([`keep-awake.sh`](home/dot_bin/executable_keep-awake.sh)).
+
 | Keys | Action |
 | --- | --- |
 | **Applications** | |

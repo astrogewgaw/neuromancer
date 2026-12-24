@@ -152,6 +152,7 @@ pkgs=(
   "xorg-server"
   "xorg-xinit"
   "xorg-xinput"
+  "xorg-xset"
   "xsel"
   "yazi"
   "zellij"
