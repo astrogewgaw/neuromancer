@@ -13,10 +13,10 @@
 (defpoll DATE :interval "1m" "date '+%A, %B %d'")
 
 ;; Weather vars
-(defpoll ICON :interval "15m" "Weather icon")
-(defpoll TEMP :interval "15m" "Weather current_temp")
-(defpoll HEX  :interval "15m" "Weather hex")
-(defpoll CITY  :interval "15m" "Weather city")
+(defpoll ICON :interval "1m" "Weather icon")
+(defpoll TEMP :interval "1m" "Weather current_temp")
+(defpoll HEX  :interval "1m" "Weather hex")
+(defpoll CITY  :interval "1m" "Weather city")
 
 ;; Updates vars
 (defpoll UPDATES :interval "15m" `cat $HOME/.cache/Updates.txt 2>/dev/null`)

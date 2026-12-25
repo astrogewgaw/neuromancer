@@ -3,18 +3,22 @@
 # and colours (Weather script, GPL-3.0). Location: $WEATHER_LOCATION (a city,
 # e.g. "Pune"), else wttr.in guesses it from your IP address.
 #   Weather wmodule|icon|hex|current_temp|feels_like|weather_desc|city
+# Offline, it prints the last known weather, or a grey "--" if there is none. It
+# must not print errors: polybar shows stderr in the bar. The bars run it every
+# minute to recover quickly; the cache limits requests to one per $TTL seconds.
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/rice/weather.json"
 TTL=900
 LOCATION=${WEATHER_LOCATION:-}
 
 fetch() {
-	local age
+	local age tmp="$CACHE.$$"
 	age=$(($(date +%s) - $(stat -c %Y "$CACHE" 2>/dev/null || echo 0)))
 	if [ "$age" -gt "$TTL" ]; then
 		mkdir -p "$(dirname "$CACHE")"
-		curl -fsS --max-time 8 "https://wttr.in/${LOCATION// /+}?format=j1" -o "$CACHE.tmp" &&
-			jq -e '.current_condition[0]' "$CACHE.tmp" >/dev/null 2>&1 &&
-			mv -f "$CACHE.tmp" "$CACHE"
+		curl -fs --max-time 8 "https://wttr.in/${LOCATION// /+}?format=j1" -o "$tmp" &&
+			jq -e '.current_condition[0]' "$tmp" >/dev/null 2>&1 &&
+			mv -f "$tmp" "$CACHE"
+		rm -f "$tmp"
 	fi
 	[ -s "$CACHE" ]
 }
@@ -43,7 +47,7 @@ get_weather_icon() {
         01n) printf '' ;;
         02d) printf '' ;;
         02n) printf '' ;;
-        03d|03n) printf '' ;;
+        03d|03n|none) printf '' ;;
         04d|04n) printf '' ;;
         09d|09n) printf '' ;;
         10d) printf '' ;;
@@ -57,6 +61,7 @@ get_weather_icon() {
 
 get_weather_hex() {
     case "$1" in
+        none) printf '#8a8a8a' ;;
         01*) printf '#ffd86b' ;;
         02*|03*|04*) printf '#adadff' ;;
         09*|10*) printf '#6b95ff' ;;
@@ -67,11 +72,14 @@ get_weather_hex() {
     esac
 }
 
-fetch || exit 1
-read -r W_TEMP W_FEELS W_CODE < <(jq -r '.current_condition[0] | "\(.temp_C) \(.FeelsLikeC) \(.weatherCode)"' "$CACHE")
-W_DESC=$(jq -r '.current_condition[0].weatherDesc[0].value' "$CACHE")
-W_CITY=$(jq -r '.nearest_area[0].areaName[0].value' "$CACHE")
-W_ICON=$(owm_icon "$W_CODE")
+if fetch; then
+	read -r W_TEMP W_FEELS W_CODE < <(jq -r '.current_condition[0] | "\(.temp_C) \(.FeelsLikeC) \(.weatherCode)"' "$CACHE")
+	W_DESC=$(jq -r '.current_condition[0].weatherDesc[0].value' "$CACHE")
+	W_CITY=$(jq -r '.nearest_area[0].areaName[0].value' "$CACHE")
+	W_ICON=$(owm_icon "$W_CODE")
+else
+	W_TEMP=-- W_FEELS=-- W_DESC="Weather unavailable" W_CITY="Weather unavailable" W_ICON=none
+fi
 
 case "$1" in
 current_temp) echo "$W_TEMP" ;;
