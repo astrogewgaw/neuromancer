@@ -40,6 +40,7 @@ urls[omz]="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/instal
 
 # From the official repositories.
 pkgs=(
+  "7zip"
   "alacritty"
   "atuin"
   "avahi"

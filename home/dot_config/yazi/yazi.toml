@@ -26,29 +26,44 @@ ueberzug_offset = [ 0, 0, 0, 0 ]
 cache_dir       = "~/.cache/yazi"
 
 [opener]
-open = [ { run = 'xdg-open "$1"', desc = "Open", for = "linux" } ]
-edit = [ { run = '${EDITOR:-vi} "$@"', desc = "$EDITOR", block = true, for = "unix" } ]
-extract = [ { run = 'ya pub extract --list "$@"', desc = "Extract here", for = "unix" } ]
+# yazi 26: %s = all selected files, %s1 = the first one, %d1 = its directory.
+image  = [ { run = 'feh --scale-down %s', desc = "feh", orphan = true, for = "unix" } ]
+vector = [ { run = 'inkscape %s', desc = "Inkscape", orphan = true, for = "unix" } ]
+doc    = [ { run = 'okular %s', desc = "Okular", orphan = true, for = "unix" } ]
+office = [ { run = 'libreoffice %s', desc = "LibreOffice", orphan = true, for = "unix" } ]
+web    = [ { run = 'firefox %s', desc = "Firefox", orphan = true, for = "unix" } ]
+open   = [ { run = 'xdg-open %s1', desc = "Open", orphan = true, for = "linux" } ]
+edit   = [ { run = '${EDITOR:-nvim} %s', desc = "Edit", block = true, for = "unix" } ]
+extract = [ { run = 'ya pub extract --list %s', desc = "Extract here", for = "unix" } ]
 reveal = [
-  { run = 'xdg-open "$(dirname "$1")"', desc = "Reveal", for = "linux" },
-  { run = '''clear; exiftool "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
+  { run = 'xdg-open %d1', desc = "Reveal", orphan = true, for = "linux" },
+  { run = '''clear; exiftool %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show EXIF", for = "unix" },
 ]
 play = [
-  { run = 'mpv --force-window "$@"', orphan = true, for = "unix" },
-  { run = 'vlc "$@"', orphan = true, for = "unix" },
-  { run = '''mediainfo "$1"; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
+  { run = 'mpv --force-window %s', desc = "mpv", orphan = true, for = "unix" },
+  { run = 'vlc %s', desc = "VLC", orphan = true, for = "unix" },
+  { run = '''mediainfo %s1; echo "Press enter to exit"; read _''', block = true, desc = "Show media info", for = "unix" },
 ]
 
 [open]
+# Enter uses the first opener; O lists them all. Extensions come first: many
+# documents are zip files inside, and DjVu counts as an image.
 rules = [
   { url = "*/", use = [ "edit", "open", "reveal" ] },
+  { url = "*.{pdf,ps,eps,djvu,djv,epub,mobi,azw3,fb2,cbz,cbr,cbt,cb7,xps,oxps,dvi}", use = [ "doc", "open", "reveal" ] },
+  { url = "*.{doc,docx,docm,dot,dotx,odt,ott,rtf,xls,xlsx,xlsm,xlsb,ods,ots,ppt,pptx,pptm,pps,ppsx,odp,otp,odg}", use = [ "office", "doc", "reveal" ] },
+  { url = "*.{csv,tsv}", use = [ "edit", "office", "reveal" ] },
+  { url = "*.{html,htm,xhtml}", use = [ "web", "edit", "reveal" ] },
+  { url = "*.svg", use = [ "image", "vector", "edit", "reveal" ] },
+  { mime = "application/pdf", use = [ "doc", "open", "reveal" ] },
   { mime = "text/*", use = [ "edit", "reveal" ] },
-  { mime = "image/*", use = [ "open", "reveal" ] },
+  { mime = "image/*", use = [ "image", "open", "reveal" ] },
   { mime = "{audio,video}/*", use = [ "play", "reveal" ] },
+  { mime = "application/{json,ndjson,javascript,wine-extension-ini}", use = [ "edit", "reveal" ] },
   { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", use = [ "extract", "reveal" ] },
-  { mime = "application/{json,ndjson}", use = [ "edit", "reveal" ] },
-  { mime = "*/javascript", use = [ "edit", "reveal" ] },
   { mime = "inode/empty", use = [ "edit", "reveal" ] },
+  { mime = "vfs/{absent,stale}", use = "download" },
+  { mime = "trash/**", use = [ "open", "trash" ] },
   { url = "*", use = [ "open", "reveal" ] },
 ]
 
