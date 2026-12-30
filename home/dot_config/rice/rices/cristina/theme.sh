@@ -122,5 +122,5 @@ geany_theme="z0mbi3-RosePineMoon"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W238.webp"   # gh0stzk's cristina/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W134.png"
 ANIMATED_WALL=""   # animated wallpapers are not ported

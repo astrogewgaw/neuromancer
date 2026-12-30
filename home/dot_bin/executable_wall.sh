@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wall.sh: rofi wallpaper picker (after gh0stzk's WallSelect, GPL-3.0).
-#   wall.sh                pick from ~/walls/ (WNNN.ext; W219-W296 are the gh0stzk rice walls)
+#   wall.sh                pick from ~/walls/ (WNNN.ext; W219-W244 are from gh0stzk)
 #   wall.sh --header FILE  make the rofi launcher header from FILE
 # The choice is remembered per rice in ~/.local/state/rice/wall-<rice>.
 export PATH="$HOME/.bin:$PATH"

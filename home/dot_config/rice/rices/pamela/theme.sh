@@ -127,5 +127,5 @@ geany_theme="z0mbi3-LoveLace"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W265.webp"   # gh0stzk's pamela/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W226.webp"   # gh0stzk's pamela/walls/wall-01.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

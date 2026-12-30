@@ -122,5 +122,5 @@ geany_theme="z0mbi3-Monochromatic"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W287.webp"   # gh0stzk's varinka/walls/wall-11.webp
+DEFAULT_WALL="$HOME/walls/W238.webp"   # gh0stzk's varinka/walls/wall-11.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

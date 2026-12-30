@@ -102,7 +102,7 @@ The script doesn't provide any wallpapers. Put your own images in `~/walls`; see
 | [`z0mbi3`](home/dot_config/rice/rices/z0mbi3/theme.sh) | Decay (decayce) | eww, left |
 
 <details>
-<summary><b>Previews</b> (made by gh0stzk, so the details differ from this i3 port)</summary>
+<summary><b>Previews</b></summary>
 <br/>
 <table>
 <tr>
@@ -148,7 +148,7 @@ To add a rice, copy a directory in [`rice/rices`](home/dot_config/rice/rices), e
 
 ### Wallpapers
 
-`Win+Shift+w` picks a wallpaper from `~/walls`, and the choice is remembered separately for each rice. The images are not in this repository. The defaults come from gh0stzk's dotfiles, and [`NOTICE`](home/dot_config/rice/NOTICE) lists which file is which. If a rice's default is missing, the first image in `~/walls` is used.
+`Win+Shift+w` picks a wallpaper from `~/walls`, and the choice is remembered separately for each rice. The images are not in this repository. Each rice's default is the `DEFAULT_WALL` in its `theme.sh`. Most of them come from gh0stzk's dotfiles, and [`NOTICE`](home/dot_config/rice/NOTICE) lists which file is which. If a rice's default is missing, the first image in `~/walls` is used.
 
 ## Keybindings
 

@@ -122,5 +122,5 @@ geany_theme="z0mbi3-Gruvbox"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W272.webp"   # gh0stzk's silvia/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W228.webp"   # gh0stzk's silvia/walls/wall-01.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

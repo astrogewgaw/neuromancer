@@ -127,5 +127,5 @@ geany_theme="z0mbi3-z0mbi3Night"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W259.webp"   # gh0stzk's karla/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W224.webp"   # gh0stzk's karla/walls/wall-01.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

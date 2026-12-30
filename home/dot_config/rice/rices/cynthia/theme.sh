@@ -122,5 +122,5 @@ geany_theme="z0mbi3-KanagawaDragon"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W247.webp"   # gh0stzk's cynthia/walls/wall-06.webp
+DEFAULT_WALL="$HOME/walls/W193.png"
 ANIMATED_WALL=""   # animated wallpapers are not ported

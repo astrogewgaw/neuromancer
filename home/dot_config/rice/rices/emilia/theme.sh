@@ -122,5 +122,5 @@ geany_theme="z0mbi3-TokyoNight"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W249.webp"   # gh0stzk's emilia/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W223.webp"   # gh0stzk's emilia/walls/wall-01.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

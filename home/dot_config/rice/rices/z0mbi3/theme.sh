@@ -122,5 +122,5 @@ geany_theme="z0mbi3-Decay"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W291.webp"   # gh0stzk's z0mbi3/walls/wall-05.webp
+DEFAULT_WALL="$HOME/walls/W242.webp"   # gh0stzk's z0mbi3/walls/wall-05.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

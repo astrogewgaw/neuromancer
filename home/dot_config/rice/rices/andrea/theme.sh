@@ -125,5 +125,5 @@ geany_theme="z0mbi3-Andrea"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W225.webp"   # gh0stzk's andrea/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W219.webp"   # gh0stzk's andrea/walls/wall-01.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported

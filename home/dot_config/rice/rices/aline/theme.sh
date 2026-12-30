@@ -125,5 +125,5 @@ geany_theme="z0mbi3-RosePineDawn"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W219.webp"   # gh0stzk's aline/walls/wall-01.webp
+DEFAULT_WALL="$HOME/walls/W136.jpeg"
 ANIMATED_WALL=""   # animated wallpapers are not ported

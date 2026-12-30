@@ -122,5 +122,5 @@ geany_theme="z0mbi3-EverForest"
 ENGINE="Default"
 
 CUSTOM_DIR="/path/to/your/wallpapers/directory"
-DEFAULT_WALL="$HOME/walls/W232.webp"   # gh0stzk's brenda/walls/wall-02.webp
+DEFAULT_WALL="$HOME/walls/W222.webp"   # gh0stzk's brenda/walls/wall-06.webp
 ANIMATED_WALL=""   # animated wallpapers are not ported
