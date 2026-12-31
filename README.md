@@ -85,6 +85,8 @@ chezmoi apply
 
 The script doesn't provide any wallpapers. Put your own images in `~/walls`; see [Wallpapers](#wallpapers).
 
+It doesn't install the text fonts either. Put Inconsolata, JetBrainsMono Nerd Font and Meslo Nerd Font in `~/.local/share/fonts`; the bars, menus and terminals use them.
+
 ### Change these if you are not me
 
 - **Git identity:** the name, email and GitHub user in [`dot_gitconfig`](home/dot_gitconfig).

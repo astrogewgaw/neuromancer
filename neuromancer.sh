@@ -136,10 +136,7 @@ pkgs=(
   "tokei"
   "transmission-gtk"
   "ttf-dejavu"
-  "ttf-inconsolata"
-  "ttf-jetbrains-mono-nerd"
   "ttf-liberation"
-  "ttf-meslo-nerd"
   "typst"
   "udiskie"
   "udisks2"
@@ -431,7 +428,7 @@ summary() {
     return
   fi
   say "Not restored; copy these from a backup:"
-  echo "  - ~/walls, and fonts you installed by hand in ~/.local/share/fonts"
+  echo "  - ~/walls, and ~/.local/share/fonts (Inconsolata, JetBrainsMono Nerd Font, Meslo Nerd Font, ...)"
   echo "  - SSH and GPG keys, app logins, browser and Zotero data"
   echo "  - micromamba environments"
   echo "  - /etc/create_ap.conf (hotspot name and password)"
