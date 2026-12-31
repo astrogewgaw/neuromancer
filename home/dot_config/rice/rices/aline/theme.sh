@@ -47,18 +47,10 @@ main_bar="bar01"
 # Neovim (light rice: matches its Rosé Pine Dawn palette)
 nvim_colorscheme="rose-pine-dawn"
 
-# Bspwm options
-BORDER_WIDTH="0"		# Bspwm border
-TOP_PADDING="1"
-BOTTOM_PADDING="1"
-LEFT_PADDING="1"
-RIGHT_PADDING="1"
+# Window borders
+BORDER_WIDTH="0"		# Border width
 NORMAL_BC="$green"		# Normal border color
 FOCUSED_BC="$magenta"	# Focused border color
-
-# Terminal font & size
-term_font_size="10"
-term_font_name="JetBrainsMono Nerd Font"
 
 # Picom options
 P_FADE="true"			# Fade true|false
@@ -77,19 +69,11 @@ dunst_corner_radius='6'
 dunst_font='Inconsolata Semi Condensed Bold 9'
 dunst_border='0'
 dunst_frame_color="$white"
-dunst_icon_theme="Gruvbox-Plus-Dark"
 # Dunst animations
 dunst_close_preset="fly-out"
 dunst_close_direction="up"
 dunst_open_preset="fly-in"
 dunst_open_direction="right"
-
-# Jgmenu colors
-jg_bg="$bg"
-jg_fg="$fg"
-jg_sel_bg="$black"
-jg_sel_fg="$fg"
-jg_sep="$magenta"
 
 # Rofi menu font and colors
 rofi_font="JetBrainsMono NF Bold 9"
@@ -101,29 +85,5 @@ rofi_selected="$cyan"
 rofi_active="$green"
 rofi_urgent="$yellow"
 
-# Screenlocker
-sl_bg="${bg}"
-sl_fg="${black}"
-sl_ring="${magenta}"
-sl_wrong="${red}"
-sl_date="${black}"
-sl_verify="${green}"
-
-# Gtk theme
-gtk_theme="RosePineDawn-zk"
-gtk_icons="Luv-Folders"
-gtk_cursor="Qogirr"
-geany_theme="z0mbi3-RosePineDawn"
-
-# Wallpaper engine
-# Available engines:
-# - Random  (Set a random wallpaper from Walls rice directory)
-# - CustomDir   (Set a random wallpaper from the directory you specified)
-# - Default (Sets a specific image as wallpaper) *Default
-# - Animated (Set an animated wallpaper. "mp4, mkv, gif")
-# - Slideshow (Change randomly every 15 minutes your wallpaper from Walls rice directory)
-ENGINE="Default"
-
-CUSTOM_DIR="/path/to/your/wallpapers/directory"
+# Wallpaper
 DEFAULT_WALL="$HOME/walls/W136.jpeg"
-ANIMATED_WALL=""   # animated wallpapers are not ported

@@ -9,3 +9,13 @@
 .local/share/ascii/rupees
 .local/share/ascii/skullys
 .local/share/ascii/zwaves
+.config/rice/bars/bar02/scripts/battery
+.config/rice/bars/bar02/scripts/Network
+.config/rice/bars/bar02/scripts/Volume
+.config/rice/bars/bar18/scripts/battery
+.config/rice/bars/bar18/scripts/Network
+.config/rice/bars/bar18/scripts/Volume
+.bin/NetManagerDM
+.config/networkmanager-dmenu
+.config/rice/wrap
+.config/rofi/NetManagerDM.rasi

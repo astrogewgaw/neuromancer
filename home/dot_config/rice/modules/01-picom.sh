@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2154 # variables from the rice's theme.sh
 # picom: copy the base configs and switch shadows/fade/blur/corners/animations.
 mkdir -p "$CACHE_DIR/picom"
 cp -f "$RICE_DIR"/picom/*.conf "$CACHE_DIR/picom/"

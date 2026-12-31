@@ -44,18 +44,10 @@ arch_icon="#0f94d2"
 # Bar
 main_bar="bar15"
 
-# Bspwm options
-BORDER_WIDTH="0"        # Bspwm border
-TOP_PADDING="1"
-BOTTOM_PADDING="1"
-LEFT_PADDING="1"
-RIGHT_PADDING="1"
+# Window borders
+BORDER_WIDTH="0"        # Border width
 NORMAL_BC="$magentab"   # Normal border color
 FOCUSED_BC="$fg"        # Focused border color
-
-# Terminal font & size
-term_font_size="10"
-term_font_name="JetBrainsMono Nerd Font"
 
 # Picom options
 P_FADE="true"			# Fade true|false
@@ -74,19 +66,11 @@ dunst_corner_radius='6'
 dunst_font='JetBrainsMono NF Medium 9'
 dunst_border='0'
 dunst_frame_color="$green"
-dunst_icon_theme="Gruvbox-Plus-Dark"
 # Dunst animations
 dunst_close_preset="fly-out"
 dunst_close_direction="down"
 dunst_open_preset="fly-in"
 dunst_open_direction="down"
-
-# Jgmenu colors
-jg_bg="$bg"
-jg_fg="$fg"
-jg_sel_bg="$yellow"
-jg_sel_fg="$bg"
-jg_sep="$black"
 
 # Rofi menu font and colors
 rofi_font="scientifica 12"
@@ -98,29 +82,5 @@ rofi_selected="$yellow"
 rofi_active="$green"
 rofi_urgent="$red"
 
-# Screenlocker
-sl_bg="${bg}"
-sl_fg="${fg}"
-sl_ring="${yellow}"
-sl_wrong="${red}"
-sl_date="${fg}"
-sl_verify="${green}"
-
-# Gtk theme
-gtk_theme="Gruvbox-zk"
-gtk_icons="Gruvbox-Plus-Dark"
-gtk_cursor="Qogirr-Dark"
-geany_theme="z0mbi3-Gruvbox"
-
-# Wallpaper engine
-# Available engines:
-# - Random  (Set a random wallpaper from Walls rice directory)
-# - CustomDir   (Set a random wallpaper from the directory you specified)
-# - Default (Sets a specific image as wallpaper) *Default
-# - Animated (Set an animated wallpaper. "mp4, mkv, gif")
-# - Slideshow (Change randomly every 15 minutes your wallpaper from Walls rice directory)
-ENGINE="Default"
-
-CUSTOM_DIR="/path/to/your/wallpapers/directory"
+# Wallpaper
 DEFAULT_WALL="$HOME/walls/W228.webp"   # gh0stzk's silvia/walls/wall-01.webp
-ANIMATED_WALL=""   # animated wallpapers are not ported

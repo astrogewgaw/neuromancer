@@ -26,6 +26,8 @@ fmt=${SONG_FMT//%title%/'{{title}}'}
 fmt=${fmt//%artist%/'{{artist}}'}
 fmt=${fmt//%album%/'{{album}}'}
 song=$(playerctl metadata --format "$fmt" 2>/dev/null)
+# Titles come from web pages too: break up "%{", or they could add click actions to the bar.
+song=${song//'%{'/'% {'}
 [ "${#song}" -gt "$MAXLEN" ] && song="${song:0:$((MAXLEN - 1))}…"
 if [ "$status" = "Playing" ]; then toggle=$PAUSE; else toggle=$PLAY; fi
 out=${TEMPLATE//\{TOGGLE\}/$toggle}

@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2154 # variables from the rice's theme.sh
 # Runs last: the gap sizes need the bar files written by 02-bar.sh.
 # i3: window borders, colours, and the screen edges reserved for the bar
 # (included at the end of ~/.config/i3/config).
@@ -22,13 +22,17 @@ _px() {
 
 _bar_gaps() {
 	local dir="$RICE_DIR/bars/$main_bar" top=0 bottom=0 left=0 right=0
-	local screen_h mon name dump h oy bs bt bb end side dist
+	local screen_h mon name names h oy bs bt bb end side dist
 	screen_h=$(i3-msg -t get_outputs 2>/dev/null | jq -r '[.[] | select(.active) | .rect.height] | min // 1080' 2>/dev/null)
 	screen_h=${screen_h:-1080}
 	mon=$(i3-msg -t get_outputs 2>/dev/null | jq -r '[.[] | select(.active) | .name][0] // empty' 2>/dev/null)
 
-	if [ -f "$dir/config.ini" ] && [ -n "${DISPLAY:-}" ]; then
-		for name in $(sed -n 's/^\[bar\/\(.*\)\]$/\1/p' "$dir/config.ini"); do
+	if [ -f "$dir/config.ini" ] && [ -z "${DISPLAY:-}" ]; then
+		# polybar can't be measured without X (chezmoi apply over SSH): keep the old gaps.
+		grep '^gaps ' "$CACHE_DIR/i3.conf" 2>/dev/null && return
+	elif [ -f "$dir/config.ini" ]; then
+		mapfile -t names < <(sed -n 's/^\[bar\/\(.*\)\]$/\1/p' "$dir/config.ini")
+		for name in "${names[@]}"; do
 			dump() { MONITOR=$mon polybar -c "$dir/config.ini" --dump="$1" "$name" 2>/dev/null; }
 			h=$(_px "$(dump height)" "$screen_h")
 			oy=$(_px "$(dump offset-y)" "$screen_h")

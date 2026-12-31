@@ -62,7 +62,7 @@
   (box :class "card actions" :spacing 8
     (button :class "rice" :tooltip "Rice: ${rice}" :onclick "eww -c $HOME/.config/eww close dashboard; rice.sh --menu &" "󰏘")
     (button :class "wall" :tooltip "Wallpaper" :onclick "eww -c $HOME/.config/eww close dashboard; wall.sh &" "󰸉")
-    (button :class "lock" :tooltip "Lock" :onclick "eww -c $HOME/.config/eww close dashboard; i3lock -c 000000" "󰌾")
+    (button :class "lock" :tooltip "Lock" :onclick "eww -c $HOME/.config/eww close dashboard; ScreenLocker" "󰌾")
     (button :class "logout" :tooltip "Log out" :onclick "i3-msg exit" "󰍃")
     (button :class "reboot" :tooltip "Reboot" :onclick "systemctl reboot" "󰜉")
     (button :class "power" :tooltip "Power off" :onclick "systemctl poweroff" "󰐥")))

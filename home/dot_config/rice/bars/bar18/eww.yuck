@@ -10,20 +10,20 @@
 (include "./workspaces.yuck")
 
 ;; Volume vars
-(defpoll volume_icon :interval "1s" "scripts/Volume --icon")
-(defpoll volume_value :interval "1s" "scripts/Volume --vol")
+(defpoll volume_icon :interval "1s" "../scripts/Volume --icon")
+(defpoll volume_value :interval "1s" "../scripts/Volume --vol")
 
 ;; Network
-(defpoll WIFIICON :interval "15s" `scripts/Network --icon`)
-(defpoll NETSTAT :interval "15s" `scripts/Network --stat`)
+(defpoll WIFIICON :interval "15s" `../scripts/Network --icon`)
+(defpoll NETSTAT :interval "15s" `../scripts/Network --stat`)
 
 ;; Updates vars
-(defpoll UPDATES :interval "15m" `cat $HOME/.cache/Updates.txt 2>/dev/null`)
+(defpoll UPDATES :interval "15m" "Updates --module")
 
 ;; Battery vars
-(defpoll battery_status :interval "10s" "scripts/battery battery_status")
-(defpoll battery_icon :run-while battery_status :interval "15s" "scripts/battery icon")
-(defpoll battery_percentage :run-while battery_status :interval "15s" "scripts/battery percent")
+(defpoll battery_status :interval "10s" "../scripts/battery battery_status")
+(defpoll battery_icon :run-while battery_status :interval "15s" "../scripts/battery icon")
+(defpoll battery_percentage :run-while battery_status :interval "15s" "../scripts/battery percent")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;							Widget Section's							 ;;
@@ -144,7 +144,7 @@
 			  :duration "550ms"
 	(scale    :class "volbar"
 			  :value {volume_value ?: "0"}
-			  :onchange "pamixer --set-volume {}"
+			  :onchange "pamixer --unmute --set-volume {}"
 			  :orientation "v"
 			  :flipped true
 			  :tooltip "Volume: ${volume_value}%"
@@ -153,7 +153,7 @@
 	(button   :style "background-image: url('${volume_icon}');"
 			  :class "trayicon"
 			  :onrightclick "OpenApps --soundcontrol"
-			  :onclick "scripts/Volume --toggle-muted"))))
+			  :onclick "../scripts/Volume --toggle-muted"))))
 
 ;; Clock Widgets ;;
 (defwidget time []
@@ -195,12 +195,12 @@
 	(button	:style "background-image: url('images/sys-reboot.png');"
 			:class "button-reb"
 	  		:tooltip "Reboot"
-			:onclick "reboot")
+			:onclick "systemctl reboot")
 
 	(button	:style "background-image: url('images/sys-poweroff.png');"
 			:class "button-off"
 			:tooltip "Shutdown"
-			:onclick "shutdown now")))
+			:onclick "systemctl poweroff")))
 
 	(button	:style "background-image: url('images/sys-powermenu.png');"
 			:class "button-powermenu"

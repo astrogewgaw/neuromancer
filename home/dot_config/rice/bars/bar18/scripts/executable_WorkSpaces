@@ -8,6 +8,8 @@ print_workspaces() {
         ws=${row%%|*}; rest=${row#*|}; active=${rest%%|*}
         if [ "$active" = "true" ]; then
             icon="󰮯"; class="workspace-focused"
+        elif [ "${rest#*|}" = "true" ]; then
+            icon="󰊠"; class="workspace-urgent"
         else
             icon="󰊠"; class="workspace-occupied"
         fi

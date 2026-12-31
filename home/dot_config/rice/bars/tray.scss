@@ -1,0 +1,30 @@
+// Tray menus of the eww bars (from gh0stzk/dotfiles, GPL-3.0).
+.tray menu {
+	padding: 5px 5px;
+	background-color: $bg;
+
+	>menuitem {
+    font-family: JetBrainsMono NF;
+    font-size: 14px;
+		padding: 2px 5px;
+    color: $fg;
+
+		&:disabled label {
+			color: $grey;
+		}
+
+		&:hover {
+			background-color: $magenta;
+            color: $bg;
+		}
+	}
+
+	separator {
+		background-color: $fg;
+		padding-top: 1px;
+
+		&:last-child {
+			padding: unset;
+		}
+	}
+}

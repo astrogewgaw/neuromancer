@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2154 # variables from the rice's theme.sh
 # Neovim colorscheme: "<nvim_colorscheme> <light|dark>" for lua/config/rice.lua.
 # nvim_colorscheme is optional in a rice's theme.sh (default: kanagawa); light or
 # dark follows the luminance of the rice's background colour.

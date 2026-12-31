@@ -47,18 +47,10 @@ main_bar="bar02"
 # Neovim (light rice: kanagawa-lotus is hard to read on it)
 nvim_colorscheme="catppuccin-latte"
 
-# Bspwm options
-BORDER_WIDTH="0"		# Bspwm border
-TOP_PADDING="1"
-BOTTOM_PADDING="1"
-LEFT_PADDING="1"
-RIGHT_PADDING="1"
+# Window borders
+BORDER_WIDTH="0"		# Border width
 NORMAL_BC="#16161C"		# Normal border color
 FOCUSED_BC="$magenta"	# Focused border color
-
-# Terminal font & size
-term_font_size="10"
-term_font_name="JetBrainsMono Nerd Font"
 
 # Picom options
 P_FADE="true"			# Fade true|false
@@ -77,19 +69,11 @@ dunst_corner_radius='6'
 dunst_font='JetBrainsMono NF Medium 9'
 dunst_border='1'
 dunst_frame_color="$whiteb"
-dunst_icon_theme="Gruvbox-Plus-Dark"
 # Dunst animations
 dunst_close_preset="fly-out"
 dunst_close_direction="down"
 dunst_open_preset="fly-in"
 dunst_open_direction="down"
-
-# Jgmenu colors
-jg_bg="$bg"
-jg_fg="$fg"
-jg_sel_bg="$white"
-jg_sel_fg="$black"
-jg_sep="$whiteb"
 
 # Rofi menu font and colors
 rofi_font="JetBrainsMono NF Bold 9"
@@ -101,29 +85,5 @@ rofi_selected="$blue"
 rofi_active="$greenb"
 rofi_urgent="$redb"
 
-# Screenlocker
-sl_bg="${fg}"
-sl_fg="${fg}"
-sl_ring="${cyan}"
-sl_wrong="${red}"
-sl_date="${fg}"
-sl_verify="${magenta}"
-
-# Gtk theme
-gtk_theme="Andrea-zk"
-gtk_icons="Luv-Folders"
-gtk_cursor="Qogirr"
-geany_theme="z0mbi3-Andrea"
-
-# Wallpaper engine
-# Available engines:
-# - Random  (Set a random wallpaper from Walls rice directory)
-# - CustomDir   (Set a random wallpaper from the directory you specified)
-# - Default (Sets a specific image as wallpaper) *Default
-# - Animated (Set an animated wallpaper. "mp4, mkv, gif")
-# - Slideshow (Change randomly every 15 minutes your wallpaper from Walls rice directory)
-ENGINE="Default"
-
-CUSTOM_DIR="/path/to/your/wallpapers/directory"
+# Wallpaper
 DEFAULT_WALL="$HOME/walls/W219.webp"   # gh0stzk's andrea/walls/wall-01.webp
-ANIMATED_WALL=""   # animated wallpapers are not ported

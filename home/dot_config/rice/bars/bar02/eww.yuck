@@ -19,11 +19,11 @@
 (defpoll CITY  :interval "1m" "Weather city")
 
 ;; Updates vars
-(defpoll UPDATES :interval "15m" `cat $HOME/.cache/Updates.txt 2>/dev/null`)
+(defpoll UPDATES :interval "15m" "Updates --module")
 
 ;; Volume vars
-(defpoll volume_icon :interval "1s" "scripts/Volume --icon")
-(defpoll volume_value :interval "1s" "scripts/Volume --vol")
+(defpoll volume_icon :interval "1s" "../scripts/Volume --icon")
+(defpoll volume_value :interval "1s" "../scripts/Volume --vol")
 
 ;; Music vars
 (defpoll SONG 	:interval "1s" "MediaControl --title")
@@ -32,16 +32,16 @@
 (defpoll STATUS :interval "1s" "MediaControl --status")
 
 ;; Network
-(defpoll WIFIICON :interval "15s" "scripts/Network --icon")
-(defpoll NETSTAT  :interval "15s" "scripts/Network --stat")
+(defpoll WIFIICON :interval "15s" "../scripts/Network --icon")
+(defpoll NETSTAT  :interval "15s" "../scripts/Network --stat")
 
 ;; Battery
-(defpoll battery_status :interval "10s" "scripts/battery battery_status")
-(defpoll battery_icon :run-while battery_status :interval "15s" "scripts/battery icon")
-(defpoll battery_percentage :run-while battery_status :interval "15s" "scripts/battery percent")
+(defpoll battery_status :interval "10s" "../scripts/battery battery_status")
+(defpoll battery_icon :run-while battery_status :interval "15s" "../scripts/battery icon")
+(defpoll battery_percentage :run-while battery_status :interval "15s" "../scripts/battery percent")
 
 ;; User
-(defvar IMAGE "../../config/assets/profile.png")
+(defvar IMAGE "images/zombie.png")
 (defpoll USER :interval "12h" "whoami")
 
 ;;---------- Widgets ----------;;
@@ -92,12 +92,6 @@
 					:class "icons"
 					:valign "center"
 					:onclick "OpenApps --editor"))
-
-			(eventbox :cursor "pointer"
-			(button :style "background-image: url('images/telegram.png');"
-					:class "icons"
-					:valign "center"
-					:onclick "OpenApps --telegram"))
 	)
 )
 
@@ -160,6 +154,8 @@
 		 :spacing 15
 		 :space-evenly "false"
 
+		 (systray :class "tray" :orientation "h" :icon-size 18 :spacing 5)
+
 		 (eventbox :cursor "pointer"
 		 (button :onclick "OpenApps --checkupdates"
 				 (box :orientation "h"
@@ -179,7 +175,7 @@
 
 		 (eventbox :cursor "pointer"
 		 (button :onclick "scripts/Popup audio_ctl 214 71"
-				 :onrightclick "scripts/Volume --toggle-muted"
+				 :onrightclick "../scripts/Volume --toggle-muted"
 				 (box :orientation "h"
 					  :spacing 3
 					  :valign "center"
@@ -291,7 +287,7 @@
 			  :halign "center"
 		 (scale :value {volume_value ?: "0"}
 			    :orientation "h"
-			    :onchange "pamixer --set-volume {}"
+			    :onchange "pamixer --unmute --set-volume {}"
                 :tooltip "volume on ${volume_value}%"
 			    :max 100
 			    :min 0

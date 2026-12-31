@@ -44,18 +44,10 @@ arch_icon="#0f94d2"
 # Bar
 main_bar="bar16"
 
-# Bspwm options
-BORDER_WIDTH="0"        # Bspwm border
-TOP_PADDING="1"
-BOTTOM_PADDING="1"
-LEFT_PADDING="1"
-RIGHT_PADDING="1"
+# Window borders
+BORDER_WIDTH="0"        # Border width
 NORMAL_BC="$magenta"    # Normal border color
 FOCUSED_BC="$white"     # Focused border color
-
-# Terminal font & size
-term_font_size="10"
-term_font_name="JetBrainsMono Nerd Font"
 
 # Picom options
 P_FADE="true"			# Fade true|false
@@ -74,19 +66,11 @@ dunst_corner_radius='6'
 dunst_font='Maple Mono NF Bold Italic 9'
 dunst_border='0'
 dunst_frame_color="$fg"
-dunst_icon_theme="Vimix-White"
 # Dunst animations
 dunst_close_preset="fly-out"
 dunst_close_direction="up"
 dunst_open_preset="fly-in"
 dunst_open_direction="up"
-
-# Jgmenu colors
-jg_bg="$bg"
-jg_fg="$fg"
-jg_sel_bg="$magenta"
-jg_sel_fg="$bg"
-jg_sep="$blackb"
 
 # Rofi menu font and colors
 rofi_font="Terminess Nerd Font Mono Bold 10"
@@ -98,29 +82,5 @@ rofi_selected="$magenta"
 rofi_active="$green"
 rofi_urgent="$red"
 
-# Screenlocker
-sl_bg="${bg}"
-sl_fg="${fg}"
-sl_ring="${blackb}"
-sl_wrong="${red}"
-sl_date="${fg}"
-sl_verify="${green}"
-
-# Gtk theme
-gtk_theme="MonochromeBlue-zk"
-gtk_icons="Vimix-White"
-gtk_cursor="Qogirr-Dark"
-geany_theme="z0mbi3-Monochromatic"
-
-# Wallpaper engine
-# Available engines:
-# - Random  (Set a random wallpaper from Walls rice directory)
-# - CustomDir   (Set a random wallpaper from the directory you specified)
-# - Default (Sets a specific image as wallpaper) *Default
-# - Animated (Set an animated wallpaper. "mp4, mkv, gif")
-# - Slideshow (Change randomly every 15 minutes your wallpaper from Walls rice directory)
-ENGINE="Default"
-
-CUSTOM_DIR="/path/to/your/wallpapers/directory"
+# Wallpaper
 DEFAULT_WALL="$HOME/walls/W238.webp"   # gh0stzk's varinka/walls/wall-11.webp
-ANIMATED_WALL=""   # animated wallpapers are not ported

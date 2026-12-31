@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2154 # variables from the rice's theme.sh
 # dunst: placement, frame, font, title format and colours from the rice (as gh0stzk's
 # modules/04-dunst.sh; the title uses Reddit Sans instead of Cantarell).
 _write "$HOME/.config/dunst/dunstrc.d/99-rice.conf" <<EOF

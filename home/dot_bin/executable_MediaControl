@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MediaControl: playerctl version of gh0stzk's MediaControl (used by eww bars).
-COVER=/tmp/rice-cover.png
+COVERS="${XDG_RUNTIME_DIR:-/tmp}/rice-covers"
 case "$1" in
 --next) playerctl next ;;
 --previous) playerctl previous ;;
@@ -12,14 +12,21 @@ case "$1" in
 --player) playerctl -l 2>/dev/null | head -n1 ;;
 --cover)
 	url=$(playerctl metadata mpris:artUrl 2>/dev/null)
-	if [ -n "$url" ] && [ "$url" != "$(cat "$COVER.url" 2>/dev/null)" ]; then
+	[ -n "$url" ] || { echo; exit; }
+	# One file per cover, so that eww sees a new path and redraws.
+	cover="$COVERS/$(printf '%s' "$url" | md5sum | cut -d' ' -f1)"
+	if [ ! -f "$cover" ]; then
+		mkdir -p "$COVERS"
+		path=${url#file://}
 		case "$url" in
-		file://*) cp -f "${url#file://}" "$COVER" ;;
-		http*) curl -fsSL --max-time 5 -o "$COVER" "$url" ;;
-		esac
-		printf '%s' "$url" >"$COVER.url"
+		file://*) cp -f "$(printf '%b' "${path//%/\\x}")" "$cover.$$" 2>/dev/null ;; # %20 -> space
+		http*) curl -fsL --max-time 5 -o "$cover.$$" "$url" ;;
+		*) false ;;
+		esac || { rm -f "$cover.$$"; echo; exit; }
+		find "$COVERS" -type f ! -name "${cover##*/}*" -delete
+		mv -f "$cover.$$" "$cover"
 	fi
-	[ -n "$url" ] && [ -f "$COVER" ] && echo "$COVER" || echo ""
+	echo "$cover"
 	;;
 --position) playerctl position --format '{{duration(position)}}' 2>/dev/null || echo 0:00 ;;
 --positions) p=$(playerctl position 2>/dev/null); echo "${p%.*}" ;;

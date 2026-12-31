@@ -3,6 +3,7 @@
 }
 
 @import "../colors.scss";
+@import "../tray.scss";
 
 // The bar
 .eww_bar {
@@ -39,41 +40,10 @@
   margin: 0.35rem 0 0.35rem 0;
 }
 
-.workspace-empty {
+.workspace-urgent {
   font-size: 18px;
-  color: $black-bright;
+  color: $red;
   margin: 0.35rem 0 0.35rem 0;
-}
-
-// System Tray
-.tray menu {
-	padding: 5px 5px;
-	background-color: $bg;
-
-	>menuitem {
-    font-family: JetBrainsMono NF;
-    font-size: 14px;
-		padding: 2px 5px;
-    color: $fg;
-
-		&:disabled label {
-			color: $grey;
-		}
-
-		&:hover {
-			background-color: $magenta;
-            color: $bg;
-		}
-	}
-
-	separator {
-		background-color: $fg;
-		padding-top: 1px;
-
-		&:last-child {
-			padding: unset;
-		}
-	}
 }
 
 // icons info

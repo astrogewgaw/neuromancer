@@ -150,7 +150,7 @@ return {
       vim.cmd("autocmd BufWritePost *.tex :VimtexCompile")
       vim.cmd("let g:vimtex_view_general_viewer = 'okular'")
       vim.cmd("let g:vimtex_view_general_options = '--unique file:@pdf\\#src:@line@tex'")
-      vim.cmd("let g:vimtex_compiler_tectonic={'options': ['-X', 'compile', '-Z', 'shell-escape']}")
+      vim.cmd("let g:vimtex_compiler_tectonic={'options': ['-X', 'compile']}")
     end,
   },
   {

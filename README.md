@@ -154,7 +154,7 @@ To add a rice, copy a directory in [`rice/rices`](home/dot_config/rice/rices), e
 
 These are the main ones; [`i3/config`](home/dot_config/i3/config) has them all. Focus moves with the arrow keys, not `hjkl`: `Win+h` splits and `Win+l` locks the screen.
 
-The screen turns off after 10 minutes without input, except while a fullscreen window is visible ([`keep-awake.sh`](home/dot_bin/executable_keep-awake.sh)).
+The screen locks before the laptop sleeps. It also locks and turns off after 10 minutes without input, except while a fullscreen window is visible ([`keep-awake.sh`](home/dot_bin/executable_keep-awake.sh)).
 
 | Keys | Action |
 | --- | --- |
@@ -191,9 +191,11 @@ Odd workspaces open on the laptop screen and even ones on the external monitor. 
 
 Clicking an element of the bar opens its popup right next to it, and clicking again closes it. What is clickable depends on the bar, but between them they cover:
 
-- **Menus:** applications, Wi-Fi, Bluetooth, power, rices, and pending pacman and AUR updates.
+- **Menus:** applications, Bluetooth, power, rices, and pending pacman and AUR updates.
 - **Widgets:** the dashboard and a music player.
-- **Windows:** ncspot, which keeps playing while hidden, and the volume mixer.
+- **Windows:** ncspot, which keeps playing while hidden, the volume mixer, and the network connection editor.
+
+Wi-Fi networks are picked from the tray icon of [`nm-applet`](https://gitlab.gnome.org/GNOME/network-manager-applet).
 
 Music controls go through `playerctl`, so they work with any MPRIS player, such as ncspot, Firefox or VLC. [`OpenApps`](home/dot_bin/executable_OpenApps) defines all the click actions.
 
@@ -223,7 +225,6 @@ Some additions of my own:
 ```text
 .
 ├── neuromancer.sh          rebuilds the system on a fresh Arch Linux
-├── tools/convert_bars.py   ports gh0stzk's polybar layouts from bspwm to i3
 └── home/                   what chezmoi manages (set by .chezmoiroot)
     ├── dot_bin/            scripts, installed to ~/.bin
     ├── dot_config/         application configs, installed to ~/.config
@@ -237,7 +238,7 @@ chezmoi encodes file attributes in names: `dot_zshrc` becomes `~/.zshrc`, and `e
 
 ## Licence
 
-My own files are under the [MIT licence](LICENSE). The files ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles) are under [GPL-3.0](home/dot_config/rice/LICENSE.GPL-3.0), not MIT, and [`networkmanager_dmenu`](https://github.com/firecat53/networkmanager-dmenu) by firecat53 is MIT. [`NOTICE`](home/dot_config/rice/NOTICE) lists what came from where. The `monster` and `tiefighter` terminal art comes from [shell-color-scripts](https://gitlab.com/dwt1/shell-color-scripts) (MIT).
+My own files are under the [MIT licence](LICENSE). The files ported from [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles) are under [GPL-3.0](home/dot_config/rice/LICENSE.GPL-3.0), not MIT. [`NOTICE`](home/dot_config/rice/NOTICE) lists what came from where. The `monster` and `tiefighter` terminal art comes from [shell-color-scripts](https://gitlab.com/dwt1/shell-color-scripts) (MIT).
 
 [^1]: Gibson, William. Neuromancer. ACE, July 1984. p. 243-244.
 [^2]: Art (on the right) by [*Jason Gonzalez*](https://www.instagram.com/deathburger).

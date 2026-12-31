@@ -32,10 +32,10 @@ _write() {
 	local target=$1 tmp
 	mkdir -p "$(dirname "$target")"
 	tmp=$(mktemp "$(dirname "$target")/.tmp.XXXXXX") || return 1
-	cat >"$tmp" && mv -f "$tmp" "$target" || {
+	if ! { cat >"$tmp" && mv -f "$tmp" "$target"; }; then
 		rm -f "$tmp"
 		return 1
-	}
+	fi
 }
 
 # Wallpaper: last choice for this rice > the rice's DEFAULT_WALL > first image in ~/walls.
@@ -64,7 +64,6 @@ reload_all() {
 	wall=$(pick_wall)
 	if [ -n "$wall" ]; then
 		feh --no-fehbg --bg-fill "$wall"
-		printf '%s\n' "$wall" >"$STATE_DIR/wall-$RICE"
 		wall.sh --header "$wall" &
 	fi
 

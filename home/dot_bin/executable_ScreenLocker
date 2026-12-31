@@ -1,4 +1,7 @@
 #!/bin/sh
 # gh0stzk name kept for the ported bars: lock the screen with the rice's background.
+# xss-lock (started by i3) runs this with --nofork, before sleep and when the screen
+# blanks. Other callers go through it, so that it knows the screen is locked.
+[ $# -eq 0 ] && pgrep -x xss-lock >/dev/null && exec loginctl lock-session
 bg=$(sed -n 's/^bg="\(#[0-9a-fA-F]\{6\}\)".*/\1/p' "$HOME/.config/rice/rices/$("$HOME"/.bin/rice.sh --current)/theme.sh")
-exec i3lock -c "${bg#\#}"
+exec i3lock -c "${bg#\#}" "$@"

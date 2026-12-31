@@ -39,7 +39,7 @@ kill_bars() {
 	for d in "$BARS"/*/; do
 		[ -f "$d/eww.yuck" ] && eww -c "$d" kill >/dev/null 2>&1
 	done
-	pkill -f 'WorkSpaces' 2>/dev/null
+	pkill -f 'scripts/WorkSpaces ' 2>/dev/null
 }
 
 # eww has no workspace module: write one deflisten per output (as gh0stzk's Bar.bash).
@@ -74,18 +74,32 @@ open_eww_bars() {
 	for id in $ids; do xdotool windowlower "$id"; done
 }
 
+# The network applet. polybar and eww speak different tray protocols: eww needs --indicator.
+start_applet() {
+	command -v nm-applet >/dev/null || return 0
+	pkill -x nm-applet # only one can run: wait for it, or the new one gives up
+	for _ in {1..20}; do
+		pgrep -x nm-applet >/dev/null || break
+		sleep 0.1
+	done
+	setsid -f nm-applet "$@" >/dev/null 2>&1
+}
+
 launch() {
-	local dir="$BARS/$MAIN_BAR" m name
+	local dir="$BARS/$MAIN_BAR" m name names
 	if [ -f "$dir/config.ini" ]; then
+		mapfile -t names < <(sed -n 's/^\[bar\/\(.*\)\]$/\1/p' "$dir/config.ini")
 		for m in $(outputs); do
-			for name in $(sed -n 's/^\[bar\/\(.*\)\]$/\1/p' "$dir/config.ini"); do
+			for name in "${names[@]}"; do
 				MONITOR=$m polybar -q "$name" -c "$dir/config.ini" >>"${XDG_CACHE_HOME:-$HOME/.cache}/rice/polybar.log" 2>&1 &
 			done
 		done
+		start_applet
 	elif [ -f "$dir/eww.yuck" ]; then
 		eww_workspaces "$dir"
 		eww -c "$dir" daemon >/dev/null 2>&1
 		open_eww_bars "$dir"
+		start_applet --indicator
 	else
 		echo "bar.sh: no bar '$MAIN_BAR' in $BARS" >&2
 		return 1
