@@ -112,9 +112,11 @@ bindsym $WIN+r mode "resize"
 
 # Popups opened from the bar (~/.bin/OpenApps): floating, then placed next to
 # the clicked element.
+# Popups of the bar: OpenApps shows them once they are in place.
 for_window [class="^Popup-"] floating enable
+for_window [class="^Popup-" window_type="normal"] move scratchpad
 for_window [class="^pavucontrol$"] floating enable
-for_window [class="^(Nm-connection-editor|Nm-applet)$"] floating enable
+for_window [class="^(Nm-connection-editor|Nm-applet|Blueman-.*)$"] floating enable
 
 bindsym $WIN+c       exec --no-startup-id $HOME/.bin/dashboard.sh
 bindsym $WIN+b       exec --no-startup-id $HOME/.bin/bar.sh --toggle

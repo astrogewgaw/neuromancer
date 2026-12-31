@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 # Rebuilds my system on top of a fresh Arch Linux, installed with archinstall's
-# Minimal profile. See the README before running it.
+# Minimal profile. On a system that is already set up, it only adds what is missing.
+# See the README before running it.
 
 STATUS="enabled"
 
@@ -47,6 +48,7 @@ pkgs=(
   "bat"
   "bc"
   "bind"
+  "blueman"
   "bluez"
   "bluez-utils"
   "bottom"
@@ -196,6 +198,7 @@ extras=(
 )
 
 failed=()
+fresh= # set when this is the first run
 
 # Run a command; if it fails, remember it for the summary and carry on.
 try() {
@@ -228,32 +231,46 @@ keep_sudo() {
 
 bootstrap() {
   say "Fetching the dotfiles..."
-  sudo pacman -Sy --needed --noconfirm archlinux-keyring &&
-    sudo pacman -Su --needed --noconfirm git chezmoi || exit 1
+  if ! type -p git chezmoi &>/dev/null; then
+    sudo pacman -Sy --needed --noconfirm archlinux-keyring &&
+      sudo pacman -Su --needed --noconfirm git chezmoi || exit 1
+  fi
   if [ ! -d "${paths[cz]}" ]; then
+    fresh=1
     chezmoi init "$repo" || exit 1
+  else
+    try "Updating the dotfiles" chezmoi git -- pull --ff-only
   fi
 }
 
+# Copy a system file, unless it is there already. A different one is kept as FILE~.
+etc_file() {
+  cmp -s "$1" "$2" || try "$2" sudo install -b -Dm644 "$1" "$2"
+}
+
 install_etc() {
-  say "Copying system files to /etc..."
+  say "Checking the system files in /etc..."
   local etc="${paths[cz]}/home/etc" xorg="/etc/X11/xorg.conf.d"
-  try "/etc/pacman.conf" sudo install -Dm644 "$etc/pacman.conf" /etc/pacman.conf
-  try "$xorg/00-keyboard.conf" sudo install -Dm644 "$etc/00-keyboard.conf" "$xorg/00-keyboard.conf"
-  try "$xorg/10-monitor.conf" sudo install -Dm644 "$etc/monitor.conf" "$xorg/10-monitor.conf"
-  try "$xorg/20-thinkpad.conf" sudo install -Dm644 "$etc/20-thinkpad.conf" "$xorg/20-thinkpad.conf"
-  try "$xorg/30-touchpad.conf" sudo install -Dm644 "$etc/30-touchpad.conf" "$xorg/30-touchpad.conf"
-  try "/etc/systemd/zram-generator.conf" sudo install -Dm644 "$etc/zram-generator.conf" /etc/systemd/zram-generator.conf
-  try "/etc/modprobe.d/rtw89.conf" sudo install -Dm644 "$etc/rtw89.conf" /etc/modprobe.d/rtw89.conf
+  etc_file "$etc/pacman.conf" /etc/pacman.conf
+  etc_file "$etc/00-keyboard.conf" "$xorg/00-keyboard.conf"
+  etc_file "$etc/monitor.conf" "$xorg/10-monitor.conf"
+  etc_file "$etc/20-thinkpad.conf" "$xorg/20-thinkpad.conf"
+  etc_file "$etc/30-touchpad.conf" "$xorg/30-touchpad.conf"
+  etc_file "$etc/zram-generator.conf" /etc/systemd/zram-generator.conf
+  etc_file "$etc/rtw89.conf" /etc/modprobe.d/rtw89.conf
 }
 
 install_core() {
-  say "Installing packages from the official repositories..."
-  sudo pacman -Syu --needed --noconfirm "${pkgs[@]}" "${hardware[@]}" && return
+  local missing
+  mapfile -t missing < <(pacman -T "${pkgs[@]}" "${hardware[@]}")
+  [ "${#missing[@]}" -gt 0 ] || return 0
+  say "Installing from the official repositories: ${missing[*]}"
+  # With an upgrade, as Arch doesn't support installing onto an outdated system.
+  sudo pacman -Syu --needed --noconfirm "${missing[@]}" && return
   # One bad package fails the whole transaction: retry one at a time to find it.
   say "That failed. Retrying one package at a time..."
   local pkg
-  for pkg in "${pkgs[@]}" "${hardware[@]}"; do
+  for pkg in "${missing[@]}"; do
     try "Package $pkg" sudo pacman -S --needed --noconfirm "$pkg"
   done
 }
@@ -268,12 +285,14 @@ build_yay() (
 )
 
 install_extras() {
+  local extra missing
+  mapfile -t missing < <(pacman -T "${extras[@]}")
+  [ "${#missing[@]}" -gt 0 ] || return 0
   if ! type -p yay &>/dev/null; then
     say "Installing yay: the AUR helper..."
     try "yay (so no AUR packages were installed)" build_yay || return
   fi
-  local extra
-  for extra in "${extras[@]}"; do
+  for extra in "${missing[@]}"; do
     say "Installing $extra..."
     try "AUR package $extra" yay -S --needed --noconfirm "$extra"
   done
@@ -313,7 +332,9 @@ install_toolchains() {
     try "rustup" run_installer "${urls[rustup]}" sh -y
   fi
   # Neovim's Rust support (rustaceanvim) needs rust-analyzer from rustup.
-  type -p rustup &>/dev/null && try "rust-analyzer" rustup component add rust-analyzer
+  if type -p rustup &>/dev/null && ! rustup component list --installed | grep -q '^rust-analyzer'; then
+    try "rust-analyzer" rustup component add rust-analyzer
+  fi
 
   if ! type -p juliaup &>/dev/null; then
     say "Installing Julia..."
@@ -345,6 +366,9 @@ apply_dotfiles() {
   # After the toolchains, so that the tracked .zshrc replaces their edits to it.
   say "Applying the dotfiles..."
   try "chezmoi apply" chezmoi apply
+  if [ ! -d "$HOME/.config/yazi/plugins/mount.yazi" ]; then
+    try "yazi plugins" ya pkg install
+  fi
 }
 
 # Change single options, so that a newer ly keeps its own new defaults.
@@ -360,7 +384,9 @@ configure_ly() {
     "clear_password = true" \
     "clock = %c"; do
     key="${option%% =*}"
-    if grep -q "^$key =" "$file"; then
+    if grep -qxF "$option" "$file"; then
+      continue
+    elif grep -q "^$key =" "$file"; then
       sudo sed -i "s|^$key =.*|$option|" "$file" || status=1
     else
       echo "ly no longer has the option '$key'." >&2
@@ -370,19 +396,24 @@ configure_ly() {
   return "$status"
 }
 
+enabled() { systemctl is-enabled --quiet "$1" 2>/dev/null; }
+
 enable_services() {
-  say "Enabling services..."
+  say "Checking the services..."
   local unit
   # Not started now: switching network or login managers would end this session.
   for unit in NetworkManager.service bluetooth.service cups.service \
     systemd-timesyncd.service fstrim.timer rustdesk.service; do
-    try "Enabling $unit" sudo systemctl enable "$unit"
+    enabled "$unit" || try "Enabling $unit" sudo systemctl enable "$unit"
   done
   try "Configuring ly" configure_ly
   # Give up the normal login prompt only once ly is there to replace it.
-  try "Enabling ly" sudo systemctl enable ly@tty1.service &&
-    try "Disabling getty@tty1" sudo systemctl disable getty@tty1.service
-  try "Making zsh the login shell" sudo chsh -s /bin/zsh "$(id -un)"
+  if enabled ly@tty1.service || try "Enabling ly" sudo systemctl enable ly@tty1.service; then
+    ! enabled getty@tty1.service || try "Disabling getty@tty1" sudo systemctl disable getty@tty1.service
+  fi
+  if [ "$(getent passwd "$(id -un)" | cut -d: -f7)" != /bin/zsh ]; then
+    try "Making zsh the login shell" sudo chsh -s /bin/zsh "$(id -un)"
+  fi
 }
 
 summary() {
@@ -395,6 +426,10 @@ summary() {
     say "Finished without errors."
   fi
   echo
+  if [ -z "$fresh" ]; then
+    say "Log out and back in to use anything new."
+    return
+  fi
   say "Not restored; copy these from a backup:"
   echo "  - ~/walls, and fonts you installed by hand in ~/.local/share/fonts"
   echo "  - SSH and GPG keys, app logins, browser and Zotero data"

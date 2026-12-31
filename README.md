@@ -62,6 +62,15 @@ The scripts that tie these together are in [`home/dot_bin`](home/dot_bin), which
 
 The script installs the packages, Oh My Zsh with its plugins, and the toolchains (Rust, Julia, micromamba, TinyTeX and Claude Code). It then applies the dotfiles with chezmoi and enables the system services. A step that fails doesn't stop it; it lists the failures at the end, and can be run again.
 
+On a system that is already set up, the same script adds only what is missing. It updates the dotfiles first, so run it from there:
+
+```sh
+chezmoi git pull
+bash ~/.local/share/chezmoi/neuromancer.sh
+```
+
+If a package is missing, pacman upgrades the whole system along with installing it. A file in `/etc` that differs from mine is replaced, and the old one is kept with a `~` at the end of its name.
+
 > [!WARNING]
 > The script starts working as soon as you run it, without asking for confirmation. It upgrades the whole system, installs repository and AUR packages with `--noconfirm`, and runs the toolchains' own installers from the internet. It overwrites your dotfiles, `/etc/pacman.conf`, and the keyboard, monitor, TrackPoint, touchpad, zram and Wi-Fi driver settings in `/etc`. It also replaces the login prompt on the first virtual terminal with ly, and makes zsh your login shell. Trim the package lists to taste; the `hardware` list and some of the files in [`home/etc`](home/etc) are specific to my AMD ThinkPad.
 
@@ -191,13 +200,17 @@ Odd workspaces open on the laptop screen and even ones on the external monitor. 
 
 Clicking an element of the bar opens its popup right next to it, and clicking again closes it. What is clickable depends on the bar, but between them they cover:
 
-- **Menus:** applications, Bluetooth, power, rices, and pending pacman and AUR updates.
+- **Menus:** applications, power, rices, and pending pacman and AUR updates.
 - **Widgets:** the dashboard and a music player.
-- **Windows:** ncspot, which keeps playing while hidden, the volume mixer, and the network connection editor.
+- **Windows:** ncspot, which keeps playing while hidden, the volume mixer, and the network and Bluetooth managers.
 
-Wi-Fi networks are picked from the tray icon of [`nm-applet`](https://gitlab.gnome.org/GNOME/network-manager-applet).
+Wi-Fi networks and Bluetooth devices are picked from the tray icons of [`nm-applet`](https://gitlab.gnome.org/GNOME/network-manager-applet) and [Blueman](https://github.com/blueman-project/blueman).
 
 Music controls go through `playerctl`, so they work with any MPRIS player, such as ncspot, Firefox or VLC. [`OpenApps`](home/dot_bin/executable_OpenApps) defines all the click actions.
+
+## Files
+
+yazi is the file manager. USB drives are mounted when you plug them in. `M` lists all drives: `Enter` opens the selected one, `m` mounts it, `u` unmounts it and `e` ejects it.
 
 ## Neovim
 

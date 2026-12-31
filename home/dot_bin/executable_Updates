@@ -32,7 +32,7 @@ case "$1" in
 		sel=$({
 			printf '%s\n%s\n' "$upgrade" "$check"
 			sed 's/ -> /  →  /' "$CACHE.list" 2>/dev/null
-		} | rofi -dmenu -i -p "Updates" -theme "$HOME/.config/rofi/Bluetooth.rasi" \
+		} | rofi -dmenu -i -p "Updates" -theme "$HOME/.config/rofi/Updates.rasi" \
 			-theme-str "${ROFI_PLACE:-} textbox-prompt-colon { str: \"󰏗\"; }" -no-custom)
 		case "$sel" in
 		"$check")

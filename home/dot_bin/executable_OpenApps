@@ -13,8 +13,9 @@ TERMINAL=${TERMINAL:-kitty}
 EWW="$HOME/.config/eww"
 
 # float_win CLASS W H CMD...: run CMD (its WM_CLASS is CLASS) as a W x H popup at
-# the click. i3 floats these classes (see the i3 config); it is moved here once
-# mapped. float_term does the same for a kitty terminal of class CLASS.
+# the click. i3 hides new Popup-* windows (see the i3 config), so that they first
+# show up here, in place. float_term does the same for a kitty terminal of class
+# CLASS, float_app for a GTK program.
 # $POPUP_AT="X Y" (absolute) overrides the position, e.g. one computed earlier.
 float_win() {
 	local cls=$1 w=$2 h=$3 id x y ox=0 oy=0
@@ -36,7 +37,7 @@ float_win() {
 		[ -n "$id" ] && break
 		sleep 0.05
 	done
-	[ -n "$id" ] && i3-msg -q "[id=$id] floating enable, resize set $w px $h px, move position $((ox + x)) px $((oy + y)) px, focus"
+	[ -n "$id" ] && i3-msg -q "[id=$id] scratchpad show, resize set $w px $h px, move position $((ox + x)) px $((oy + y)) px, focus"
 }
 float_term() { # CLASS W H CMD...
 	local cls=$1 w=$2 h=$3
@@ -46,6 +47,12 @@ float_term() { # CLASS W H CMD...
 	float_win "$cls" "$w" "$h" kitty --class "$cls" -o remember_window_size=no \
 		-o initial_window_width="$w" -o initial_window_height="$h" \
 		-o confirm_os_window_close=0 "$@"
+}
+
+float_app() { # CLASS W H PROGRAM
+	# GTK names the window's class after the file it was started from.
+	local link="${XDG_RUNTIME_DIR:-/tmp}/$1"
+	ln -sfn "$(command -v "$4")" "$link" && float_win "$1" "$2" "$3" "$link"
 }
 
 # rofi_place W H: theme-str that puts a W x H rofi window at the click.
@@ -107,7 +114,7 @@ case "$1" in
 --menu) pkill -x rofi || rofi -show drun -theme-str "$(rofi_place 550 382)" ;;
 --rice) pkill -x rofi || ROFI_PLACE=$(rofi_wide 473) rice.sh --menu ;;
 --powermenu) pkill -x rofi || ROFI_PLACE=$(rofi_place 960 254) PowerMenu ;;
---bluetooth) pkill -x rofi || ROFI_PLACE=$(rofi_place 640 356) rofi-bluetooth ;;
+--bluetooth) float_app Popup-Bluetooth 480 500 blueman-manager ;;
 --usercard) eww_popup dashboard 420 826 ;;
 --player) eww_popup music 399 194 ;;
 --music) scratch_term Popup-Music 656 343 ncspot ;;
@@ -120,7 +127,7 @@ case "$1" in
 		POPUP_AT="$((ox + ux)) $((oy + uy))" float_term Popup-Upgrade 900 560 Updates --upgrade
 	fi
 	;;
---netmanager) float_win Nm-connection-editor 480 500 nm-connection-editor ;; # networks are picked in nm-applet
+--netmanager) float_app Popup-Network 480 500 nm-connection-editor ;; # networks are picked in nm-applet
 --fetch) float_term Popup-Fetch 369 601 --hold fastfetch ;;
 --terminal) $TERMINAL ;;
 --filemanager) $TERMINAL -e yazi ;;
@@ -128,7 +135,7 @@ case "$1" in
 --browser) ${BROWSER:-firefox} ;;
 --soundcontrol)
 	if command -v pavucontrol >/dev/null; then
-		float_win pavucontrol 720 480 pavucontrol
+		float_app Popup-Volume 720 480 pavucontrol
 	else
 		vol.sh toggle
 	fi

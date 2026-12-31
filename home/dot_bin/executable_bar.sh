@@ -74,15 +74,22 @@ open_eww_bars() {
 	for id in $ids; do xdotool windowlower "$id"; done
 }
 
-# The network applet. polybar and eww speak different tray protocols: eww needs --indicator.
-start_applet() {
-	command -v nm-applet >/dev/null || return 0
-	pkill -x nm-applet # only one can run: wait for it, or the new one gives up
-	for _ in {1..20}; do
-		pgrep -x nm-applet >/dev/null || break
-		sleep 0.1
-	done
-	setsid -f nm-applet "$@" >/dev/null 2>&1
+# The network and Bluetooth applets. polybar and eww speak different tray protocols:
+# nm-applet needs --indicator for eww, blueman-tray finds out by itself when it starts.
+start_applets() {
+	if command -v nm-applet >/dev/null; then
+		pkill -x nm-applet # only one can run: wait for it, or the new one gives up
+		for _ in {1..20}; do
+			pgrep -x nm-applet >/dev/null || break
+			sleep 0.1
+		done
+		setsid -f nm-applet "$@" >/dev/null 2>&1
+	fi
+	if pgrep -x blueman-applet >/dev/null; then
+		setsid -f blueman-tray >/dev/null 2>&1 # restarts the running one
+	elif command -v blueman-applet >/dev/null; then
+		setsid -f blueman-applet >/dev/null 2>&1
+	fi
 }
 
 launch() {
@@ -94,12 +101,12 @@ launch() {
 				MONITOR=$m polybar -q "$name" -c "$dir/config.ini" >>"${XDG_CACHE_HOME:-$HOME/.cache}/rice/polybar.log" 2>&1 &
 			done
 		done
-		start_applet
+		start_applets
 	elif [ -f "$dir/eww.yuck" ]; then
 		eww_workspaces "$dir"
 		eww -c "$dir" daemon >/dev/null 2>&1
 		open_eww_bars "$dir"
-		start_applet --indicator
+		start_applets --indicator
 	else
 		echo "bar.sh: no bar '$MAIN_BAR' in $BARS" >&2
 		return 1

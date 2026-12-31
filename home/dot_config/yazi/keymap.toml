@@ -1,0 +1,6 @@
+#:schema https://yazi-rs.github.io/schemas/keymap.json
+
+[[mgr.prepend_keymap]]
+on   = "M"
+run  = "plugin mount"
+desc = "Drives: Enter opens, m mounts, u unmounts, e ejects"

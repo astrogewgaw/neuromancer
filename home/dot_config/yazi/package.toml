@@ -1,0 +1,7 @@
+[[plugin.deps]]
+use = "yazi-rs/plugins:mount"
+rev = "67cefda"
+hash = "87c6735e90fec4b6d8aca02451dde8a6"
+
+[flavor]
+deps = []

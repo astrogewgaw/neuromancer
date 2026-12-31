@@ -19,3 +19,5 @@
 .config/networkmanager-dmenu
 .config/rice/wrap
 .config/rofi/NetManagerDM.rasi
+.bin/rofi-bluetooth
+.config/rofi/Bluetooth.rasi
